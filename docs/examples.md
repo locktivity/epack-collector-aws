@@ -7,7 +7,7 @@ Collect from the current AWS account using default credentials:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config: {}
 ```
 
@@ -18,7 +18,7 @@ collectors:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "oidc"
       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
@@ -32,7 +32,7 @@ collectors:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "assume_role"
       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
@@ -46,7 +46,7 @@ collectors:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "oidc"
       accounts:
@@ -63,7 +63,7 @@ collectors:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "assume_role"
       accounts:
@@ -91,7 +91,7 @@ Limit collection to specific regions:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
       regions:
@@ -255,7 +255,21 @@ level, each account also carries its `account_id`, and
 
 ### GitHub Actions with OIDC (Recommended)
 
-Using OIDC, the collector obtains credentials directly from GitHub without needing `aws-actions/configure-aws-credentials`:
+Using OIDC, the collector obtains credentials directly from GitHub without needing `aws-actions/configure-aws-credentials`. Configure the collector in `epack.yaml`:
+
+```yaml
+collectors:
+  aws:
+    source: "locktivity/epack-collector-aws@^0.8.0"
+    config:
+      auth_mode: "oidc"
+      role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
+    secrets:
+      - ACTIONS_ID_TOKEN_REQUEST_URL
+      - ACTIONS_ID_TOKEN_REQUEST_TOKEN
+```
+
+Then add the workflow:
 
 ```yaml
 name: Security Posture Collection
@@ -273,30 +287,40 @@ jobs:
       contents: read
 
     steps:
+      - uses: actions/checkout@v4
+
       - name: Install epack
         run: |
-          curl -sSL https://install.epack.dev | bash
+          curl -sSL https://github.com/locktivity/epack/releases/latest/download/epack-linux-amd64 -o epack
+          chmod +x epack
+          sudo mv epack /usr/local/bin/
 
       - name: Collect AWS posture
         run: |
           epack collect
-        # epack.yaml should have:
-        # collectors:
-        #   aws:
-        #     source: "locktivity/epack-collector-aws@^0.1.0"
-        #     config:
-        #       auth_mode: "oidc"
-        #       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
-        #     secrets:
-        #       - ACTIONS_ID_TOKEN_REQUEST_URL
-        #       - ACTIONS_ID_TOKEN_REQUEST_TOKEN
 ```
 
 The `secrets` field tells epack to pass through the `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN` environment variables (provided by GitHub when `id-token: write` permission is set). The collector uses these to obtain an OIDC token.
 
 ### GitHub Actions with AssumeRole
 
-If OIDC isn't available, use `aws-actions/configure-aws-credentials` to obtain bootstrap credentials:
+If OIDC isn't available, use `aws-actions/configure-aws-credentials` to obtain bootstrap credentials. epack passes the collector only the variables its `secrets` field lists, so list the three that step sets:
+
+```yaml
+collectors:
+  aws:
+    source: "locktivity/epack-collector-aws@^0.8.0"
+    config:
+      auth_mode: "assume_role"
+      role_arn: "arn:aws:iam::TARGET_ACCOUNT:role/EpackCollectorRole"
+      external_id: "your-external-id"
+    secrets:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+```
+
+Then run the credentials step before collection:
 
 ```yaml
 name: Security Posture Collection
@@ -314,6 +338,8 @@ jobs:
       contents: read
 
     steps:
+      - uses: actions/checkout@v4
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -322,19 +348,13 @@ jobs:
 
       - name: Install epack
         run: |
-          curl -sSL https://install.epack.dev | bash
+          curl -sSL https://github.com/locktivity/epack/releases/latest/download/epack-linux-amd64 -o epack
+          chmod +x epack
+          sudo mv epack /usr/local/bin/
 
       - name: Collect AWS posture
         run: |
           epack collect
-        # epack.yaml should have:
-        # collectors:
-        #   aws:
-        #     source: "locktivity/epack-collector-aws@^0.1.0"
-        #     config:
-        #       auth_mode: "assume_role"
-        #       role_arn: "arn:aws:iam::TARGET_ACCOUNT:role/EpackCollectorRole"
-        #       external_id: "your-external-id"
 ```
 
 ## Terraform for IAM Role

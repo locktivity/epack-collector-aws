@@ -20,7 +20,7 @@ Set the level in your epack.yaml under the collector's `config` block:
 ```yaml
 collectors:
   aws:
-    source: locktivity/epack-collector-aws@^1
+    source: locktivity/epack-collector-aws@^0.8.0
     config:
       level: audit
       role_arn: arn:aws:iam::123456789012:role/EpackCollectorRole
