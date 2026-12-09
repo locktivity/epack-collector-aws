@@ -41,7 +41,7 @@ OIDC provides credential-free authentication. In GitHub Actions, the collector o
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "oidc"
       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
@@ -67,7 +67,7 @@ Outside GitHub Actions, OIDC mode reads the token from the file `AWS_WEB_IDENTIT
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "oidc"
       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
@@ -143,7 +143,7 @@ For environments without OIDC support, use standard `AssumeRole` with bootstrap 
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "assume_role"
       role_arn: "arn:aws:iam::123456789012:role/EpackCollectorRole"
@@ -162,7 +162,7 @@ If no `role_arn` is specified, the collector uses the AWS SDK's default credenti
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       regions:
         - us-east-1
@@ -381,7 +381,7 @@ Each target account needs a role trusting the GitHub OIDC provider:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "oidc"
       accounts:
@@ -404,7 +404,7 @@ Each target account needs a role trusting the bootstrap account:
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       auth_mode: "assume_role"
       accounts:
@@ -429,7 +429,7 @@ By default, the collector discovers all enabled regions in the account and scans
 ```yaml
 collectors:
   aws:
-    source: "locktivity/epack-collector-aws@^0.1.0"
+    source: "locktivity/epack-collector-aws@^0.8.0"
     config:
       regions:
         - us-east-1
