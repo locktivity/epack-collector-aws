@@ -277,8 +277,9 @@ func (s *awsSim) cloudTrail() {
 // otherwise, keeps automated backups for its backup retention, or has them
 // off, and runs in several availability zones as a Multi-AZ instance. It
 // is encrypted unless its key source maps to none, and publicly
-// accessible unless its network access maps to off. It names no security
-// group, so the collector reads none for its port.
+// accessible unless its network access maps to off. Each is in its engine's
+// default parameter group, which the collector reads only for PostgreSQL.
+// It names no security group, so the collector reads none for its port.
 func (s *awsSim) rds() {
 	for _, region := range s.regions() {
 		r, body := s.recorded("aws.rds.DescribeDBInstances", func(r collectortest.Response) bool {
@@ -305,6 +306,9 @@ func (s *awsSim) rds() {
 				"StorageEncrypted":   strconv.FormatBool(encrypted), "VpcSecurityGroups": "",
 				"DBInstanceArn": "arn:aws:rds:" + region + ":" + s.account.ID + ":db:" + d.Key,
 				"DbiResourceId": "db-" + simulate.Base62("", 26, "dbi", d.Key),
+				"DBParameterGroups": map[string]any{"DBParameterGroup": map[string]any{
+					"DBParameterGroupName": "default." + engine + "8.0", "ParameterApplyStatus": "in-sync",
+				}},
 				"Endpoint": map[string]any{
 					"Address": d.Key + ".c0example." + region + ".rds.amazonaws.com", "Port": "3306", "HostedZoneId": "Z2R2ITUGPM61AM",
 				},

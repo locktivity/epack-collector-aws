@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The collector is built on epack v0.14.3. The test suite declares the checks it softens as waivers with a reason and an expiry date, and `make check` runs what CI runs.
+- An answer without a field the collector reads fails that call with `invalid_response`, so the values it feeds are left out with a gap instead of read from a default. Each call lists the fields AWS returns on every item, such as an Auto Scaling group's sizes, an ECS service's desired and running counts, an RDS instance's backup retention, deletion protection and parameter group, a trail's multi-Region and log validation flags, and an Inspector finding's severity and status. A field AWS leaves out to mean a value, such as a log group's KMS key or a target group with no load balancer, is still read as that value, and the test suite cites AWS's documentation for each one.
+- An organization account listing with no accounts, an Inspector finding with no resources, and a Security Hub finding with no resources each fail their read with `invalid_response`. Through v0.8.6 the finding was skipped or counted without its resources.
+- `iam.mfa_coverage_pct` and `access_key_rotation_compliant_pct` in the cloud posture file are written as null for an account with no users they cover. Through v0.8.6 they were left out.
+- DescribeInstances asks only for instances that are not terminated, which the collector already left out.
+- The parameter groups of instances in an Aurora or Multi-AZ DB cluster are no longer read. Their data-change logging stays `not_classified`.
+- Each release attaches `epack-collector-aws.manifest.json`, which the binary prints with `--describe`: every field the collector can write, with its label, summary, kind, topic and level, the vendor page that explains it where one does, and for each level the question it answers and the access it needs, from `docs/schema/levels.json`. The schema now gives every number and true-or-false value a kind and a topic, and most other fields too, with `context` for identifiers, timestamps and notes on the collection that no reviewer judges.
+
 ## v0.8.6
 
 - The collector is built on Go 1.27.5.

@@ -18,7 +18,12 @@ func (c *AWSClient) ListEC2Instances(ctx context.Context, region string) ([]EC2I
 	client := ec2.NewFromConfig(cfg)
 
 	var instances []EC2Instance
-	paginator := ec2.NewDescribeInstancesPaginator(client, &ec2.DescribeInstancesInput{})
+	// Terminated instances are asked for no more: they hold no value the
+	// collector writes, and requiredFields would otherwise check fields on
+	// them that AWS may drop once an instance is gone.
+	paginator := ec2.NewDescribeInstancesPaginator(client, &ec2.DescribeInstancesInput{
+		Filters: []ec2types.Filter{{Name: aws.String("instance-state-name"), Values: []string{"pending", "running", "shutting-down", "stopping", "stopped"}}},
+	})
 	for paginator.HasMorePages() {
 		out, err := paginator.NextPage(ctx)
 		if err != nil {

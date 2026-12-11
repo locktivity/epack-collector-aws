@@ -116,7 +116,7 @@ func postgresInstance(clusterID string) string {
 	return "<DBInstance><DBInstanceIdentifier>pg-1</DBInstanceIdentifier>" + cluster + "<Engine>postgres</Engine><EngineVersion>16.4</EngineVersion>" +
 		"<StorageEncrypted>true</StorageEncrypted><BackupRetentionPeriod>14</BackupRetentionPeriod>" +
 		"<DBParameterGroups><DBParameterGroup><DBParameterGroupName>default.postgres16</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups>" +
-		"<EnabledCloudwatchLogsExports><member>postgresql</member></EnabledCloudwatchLogsExports></DBInstance>"
+		"<EnabledCloudwatchLogsExports><member>postgresql</member></EnabledCloudwatchLogsExports><DeletionProtection>false</DeletionProtection><MultiAZ>false</MultiAZ></DBInstance>"
 }
 
 func postgresResults(instance string) map[string]string {
@@ -166,7 +166,7 @@ func ingressResults(permission string) map[string]string {
 		"rds:DescribeDBInstances": "<DBInstances><DBInstance><DBInstanceIdentifier>pg-1</DBInstanceIdentifier><Engine>mysql</Engine>" +
 			"<Endpoint><Port>5432</Port></Endpoint>" +
 			"<VpcSecurityGroups><VpcSecurityGroupMembership><VpcSecurityGroupId>sg-0db</VpcSecurityGroupId><Status>active</Status></VpcSecurityGroupMembership></VpcSecurityGroups>" +
-			"</DBInstance></DBInstances>",
+			"<BackupRetentionPeriod>0</BackupRetentionPeriod><DeletionProtection>false</DeletionProtection><MultiAZ>false</MultiAZ><StorageEncrypted>false</StorageEncrypted><DBParameterGroups><DBParameterGroup><DBParameterGroupName>default</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups></DBInstance></DBInstances>",
 		"rds:DescribeDBClusters":         "<DBClusters/>",
 		"rds:DescribeEventSubscriptions": "<EventSubscriptionsList/>",
 		"ec2:DescribeSecurityGroups": "<securityGroupInfo><item><groupId>sg-0db</groupId><groupName>database</groupName><groupDescription>database</groupDescription>" +
@@ -219,7 +219,7 @@ func auroraResults() map[string]string {
 	member := func(id string) string {
 		return "<DBInstance><DBInstanceIdentifier>" + id + "</DBInstanceIdentifier><DBClusterIdentifier>aurora-prod</DBClusterIdentifier>" +
 			"<Engine>aurora-postgresql</Engine><StorageEncrypted>true</StorageEncrypted><BackupRetentionPeriod>14</BackupRetentionPeriod>" +
-			"<MultiAZ>false</MultiAZ><DeletionProtection>false</DeletionProtection></DBInstance>"
+			"<MultiAZ>false</MultiAZ><DeletionProtection>false</DeletionProtection><DBParameterGroups><DBParameterGroup><DBParameterGroupName>default</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups></DBInstance>"
 	}
 	return map[string]string{
 		"rds:DescribeDBInstances": "<DBInstances>" + member("aurora-1") + member("aurora-2") + "</DBInstances>",
@@ -256,7 +256,7 @@ func TestCollectRDSMetrics_StandaloneInstanceIsADatabase(t *testing.T) {
 	got := runRDS(t, map[string]string{
 		"rds:DescribeDBInstances": "<DBInstances><DBInstance><DBInstanceIdentifier>mysql-1</DBInstanceIdentifier><Engine>mysql</Engine>" +
 			"<StorageEncrypted>true</StorageEncrypted><BackupRetentionPeriod>14</BackupRetentionPeriod><MultiAZ>true</MultiAZ>" +
-			"<DeletionProtection>true</DeletionProtection></DBInstance></DBInstances>",
+			"<DeletionProtection>true</DeletionProtection><DBParameterGroups><DBParameterGroup><DBParameterGroupName>default</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups></DBInstance></DBInstances>",
 		"rds:DescribeDBClusters":         "<DBClusters/>",
 		"rds:DescribeEventSubscriptions": "<EventSubscriptionsList/>",
 	})
@@ -313,7 +313,7 @@ func TestCollectRDSMetrics_PrefixListOpensDBPort(t *testing.T) {
 func clusterMemberInstance(id, clusterID, engine string) string {
 	return "<DBInstance><DBInstanceIdentifier>" + id + "</DBInstanceIdentifier><DBClusterIdentifier>" + clusterID + "</DBClusterIdentifier>" +
 		"<Engine>" + engine + "</Engine><StorageEncrypted>true</StorageEncrypted><BackupRetentionPeriod>14</BackupRetentionPeriod>" +
-		"<MultiAZ>false</MultiAZ><DeletionProtection>false</DeletionProtection></DBInstance>"
+		"<MultiAZ>false</MultiAZ><DeletionProtection>false</DeletionProtection><DBParameterGroups><DBParameterGroup><DBParameterGroupName>default</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups></DBInstance>"
 }
 
 func clusterWithMembers(clusterID, engine string, members ...string) map[string]string {
@@ -366,13 +366,13 @@ func encryptionResults(cluster bool, encrypted, encryptionType string) map[strin
 		return map[string]string{
 			"rds:DescribeDBInstances": "<DBInstances/>",
 			"rds:DescribeDBClusters": "<DBClusters><DBCluster><DBClusterIdentifier>northwind-aurora</DBClusterIdentifier><Engine>aurora-postgresql</Engine>" +
-				"<EngineVersion>16.4</EngineVersion>" + storage + "</DBCluster></DBClusters>",
+				"<EngineVersion>16.4</EngineVersion>" + storage + "<MultiAZ>false</MultiAZ></DBCluster></DBClusters>",
 			"rds:DescribeEventSubscriptions": "<EventSubscriptionsList/>",
 		}
 	}
 	return map[string]string{
 		"rds:DescribeDBInstances": "<DBInstances><DBInstance><DBInstanceIdentifier>mysql-1</DBInstanceIdentifier><Engine>mysql</Engine>" +
-			storage + "</DBInstance></DBInstances>",
+			storage + "<DeletionProtection>false</DeletionProtection><MultiAZ>false</MultiAZ><DBParameterGroups><DBParameterGroup><DBParameterGroupName>default</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups></DBInstance></DBInstances>",
 		"rds:DescribeDBClusters":         "<DBClusters/>",
 		"rds:DescribeEventSubscriptions": "<EventSubscriptionsList/>",
 	}

@@ -34,6 +34,12 @@ func (c *AWSClient) ListOrganizationAccountIDs(ctx context.Context) ([]string, e
 			accountIDs = append(accountIDs, aws.ToString(a.Id))
 		}
 		if resp.NextToken == nil || *resp.NextToken == "" {
+			// An organization always lists its management account, so an
+			// empty listing is a broken answer, not an organization with
+			// none. Pages before the last can be empty.
+			if len(accountIDs) == 0 {
+				return nil, fmt.Errorf("listing organization accounts: %w", errMissing(resp.ResultMetadata, "ListAccounts", "Accounts"))
+			}
 			return accountIDs, nil
 		}
 		nextToken = resp.NextToken

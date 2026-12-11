@@ -82,14 +82,8 @@ var simUncompared = map[string]string{
 	"/accounts/*/vuln_scanning/enabled": "The sandbox never turned Amazon Inspector on, so its roster has no scanning block and Derive gives no vulnerability scanning values. The simulator answers Inspector and Security Hub with the recording's answers.",
 }
 
-// simNoConsoleUsers are the differences an account with no IAM user who
-// signs in shows.
-var simNoConsoleUsers = simulate.Same(simulate.Known,
-	"normalizedIAM in deprecated.go leaves the deprecated mfa_coverage_pct out with no gap over no users, as v0.6 did and TestToCloudPosture_IAMCounts pins, where its replacement local_mfa_coverage_pct is null. The deprecated field has no x-epack-null or denominator for a null to rest on.",
-	"/accounts/0/iam/mfa_coverage_pct")
-
 func simScenarios(t testing.TB) []simulate.Scenario {
-	return []simulate.Scenario{{Name: "sandbox", Roster: simBase(t), Differences: simNoDatabase.With(simNoConsoleUsers)}}
+	return []simulate.Scenario{{Name: "sandbox", Roster: simBase(t), Differences: simNoDatabase}}
 }
 
 func TestSimulatedAccounts(t *testing.T) {

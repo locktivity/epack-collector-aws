@@ -374,13 +374,13 @@ func clearNormalized(account *CloudPostureAccount, field string) {
 	case "threat_detection/enabled":
 		account.ThreatDetection.Enabled = nil
 	case "iam/mfa_coverage_pct":
-		account.IAM.MFACoveragePct = nil
+		account.IAM.MFACoveragePct = Reading[float64]{}
 	case "iam/root_mfa_enabled":
 		account.IAM.RootMFAEnabled = nil
 	case "iam/root_access_protected":
 		account.IAM.RootAccessProtected = nil
 	case "iam/access_key_rotation_compliant_pct":
-		account.IAM.AccessKeyRotationCompliantPct = nil
+		account.IAM.AccessKeyRotationCompliantPct = Reading[float64]{}
 	case "iam/user_count":
 		account.IAM.UserCount = nil
 	case "iam/access_key_user_count":

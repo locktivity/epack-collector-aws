@@ -150,8 +150,11 @@ func (c *AWSClient) ListInspectorFindings(ctx context.Context, region, accountID
 			return fmt.Errorf("listing Inspector findings in %s: %w", region, err)
 		}
 		for _, f := range page.Findings {
-			if aws.ToString(f.AwsAccountId) != accountID || f.Status != inspectortypes.FindingStatusActive || len(f.Resources) == 0 {
+			if aws.ToString(f.AwsAccountId) != accountID || f.Status != inspectortypes.FindingStatusActive {
 				continue
+			}
+			if len(f.Resources) == 0 {
+				return errMissing(page.ResultMetadata, "ListFindings", "resources for a finding")
 			}
 			if f.FirstObservedAt == nil {
 				return errMissing(page.ResultMetadata, "ListFindings", "firstObservedAt for a finding")

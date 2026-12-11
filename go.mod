@@ -1,6 +1,6 @@
 module github.com/locktivity/epack-collector-aws
 
-go 1.26.0
+go 1.27.0
 
 toolchain go1.27.5
 
@@ -39,7 +39,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.51.4
 	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.77.6
 	github.com/aws/smithy-go v1.28.5
-	github.com/locktivity/epack v0.12.2
+	github.com/locktivity/epack v0.14.3
 )
 
 require (
@@ -56,7 +56,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sso v1.38.4 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.43.4 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 // indirect
-	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )

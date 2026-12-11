@@ -1044,7 +1044,7 @@ const kitUnencryptedRootVolume = "<volumeSet><item><volumeId>vol-0kit</volumeId>
 // body a call holds.
 func securityHubResponses(hub map[string]any, cisFindings ...any) []collectortest.Response {
 	return append([]collectortest.Response{
-		withRequestBody(restResponse("aws.securityhub.GetFindings", http.MethodPost, "https://securityhub.us-east-1.amazonaws.com/findings", 0, kitJSON(map[string]any{"Findings": cisFindings})),
+		withRequestBody(restResponse("aws.securityhub.GetFindings", http.MethodPost, "https://securityhub.us-east-1.amazonaws.com/findings", 0, kitJSON(map[string]any{"Findings": append([]any{}, cisFindings...)})),
 			map[string]any{"Filters": map[string]any{"ComplianceAssociatedStandardsId": []any{map[string]any{"Comparison": "EQUALS", "Value": "standards/cis-aws-foundations-benchmark/v/1.4.0"}}}}),
 	}, replaceResponses(kitResponses(),
 		restResponse("aws.securityhub.DescribeHub", http.MethodGet, "https://securityhub.us-east-1.amazonaws.com/accounts", 0, kitJSON(hub)),
@@ -1242,7 +1242,7 @@ func inspector2Finding(id, severity, resourceType, resourceID string, firstObser
 // offers the next page by that token. A page answering a request for token
 // matches only the request that carries it.
 func findingsResponse(token, next string, findings ...map[string]any) collectortest.Response {
-	body := map[string]any{"findings": findings}
+	body := map[string]any{"findings": append([]map[string]any{}, findings...)}
 	if next != "" {
 		body["nextToken"] = next
 	}
@@ -1314,7 +1314,7 @@ func publicClusterMemberResponses() []collectortest.Response {
 		"<VpcSecurityGroups><VpcSecurityGroupMembership><VpcSecurityGroupId>sg-0db</VpcSecurityGroupId><Status>active</Status></VpcSecurityGroupMembership></VpcSecurityGroups>"+
 		"<EnabledCloudwatchLogsExports><member>postgresql</member></EnabledCloudwatchLogsExports></DBInstance>"+
 		"<DBInstance><DBInstanceIdentifier>northwind-aurora-1</DBInstanceIdentifier><DBClusterIdentifier>northwind-aurora</DBClusterIdentifier>"+
-		"<Engine>aurora-postgresql</Engine><EngineVersion>16.4</EngineVersion><PubliclyAccessible>true</PubliclyAccessible><StorageEncrypted>true</StorageEncrypted></DBInstance>"+
+		"<Engine>aurora-postgresql</Engine><EngineVersion>16.4</EngineVersion><PubliclyAccessible>true</PubliclyAccessible><StorageEncrypted>true</StorageEncrypted><BackupRetentionPeriod>0</BackupRetentionPeriod><DeletionProtection>false</DeletionProtection><MultiAZ>false</MultiAZ><DBParameterGroups><DBParameterGroup><DBParameterGroupName>default</DBParameterGroupName><ParameterApplyStatus>in-sync</ParameterApplyStatus></DBParameterGroup></DBParameterGroups></DBInstance>"+
 		"</DBInstances>"))
 }
 

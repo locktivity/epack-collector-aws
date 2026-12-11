@@ -9,14 +9,12 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   collector:
-    uses: locktivity/epack/.github/workflows/collector-ci.yaml@0230915f198796725c1468b8e41694de14f168df # v0.12.2
+    uses: locktivity/epack/.github/workflows/collector-ci.yaml@08371bb3340e40d36be8e20740354542f38ced87 # main, evidence-diff reuses the test job
     with:
-      # golangci-lint v2.9.0, the default in this workflow, is built with Go
-      # 1.26 and refuses a module on Go 1.27.
-      golangci-lint-version: v2.15.0
       name: aws
       # The test kit runs past 10 minutes under the race detector.
       test-timeout: 30m

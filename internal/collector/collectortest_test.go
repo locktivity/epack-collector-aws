@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/locktivity/epack-collector-aws/internal/aws"
 	"github.com/locktivity/epack/componentsdk"
 	"github.com/locktivity/epack/componentsdk/collectortest"
 )
@@ -1236,9 +1237,10 @@ func kitSuite() collectortest.Suite {
 				}},
 			},
 		}, emptyListSemantics()...),
-		Ignore:        map[string][]string{awsPath: kitIgnore()},
+		Waivers:       kitWaivers(),
+		Omissions:     kitOmissions(),
+		Populations:   kitPopulations(),
 		Operations:    kitOperations,
-		Insensitive:   []string{"github.id_token.get", "aws.sts.AssumeRoleWithWebIdentity"},
 		Faults:        awsFaults(),
 		GapOperations: true,
 	}
@@ -1294,11 +1296,17 @@ var jsonListOperations = []string{
 }
 
 // emptyListSemantics declares the empty-object fault an answer on each JSON
-// list operation. XML services cannot parse {}, so on theirs it stays a
-// failure.
+// list operation whose list AWS leaves out when it is empty. Where
+// requiredFields requires the list, because AWS sends an empty one as [],
+// {} fails the call and leaves a gap instead. XML services cannot parse {},
+// so on theirs it stays a failure.
 func emptyListSemantics() []collectortest.Semantic {
+	required := aws.RequiredFields()
 	out := make([]collectortest.Semantic, 0, len(jsonListOperations))
 	for _, op := range jsonListOperations {
+		if slices.ContainsFunc(required[op], func(f string) bool { return strings.Count(f, "/") == 1 }) {
+			continue
+		}
 		out = append(out, collectortest.Semantic{
 			Operation: op, Fault: "empty-object",
 			Meaning: "AWS's JSON protocol omits empty lists, so {} answers none",
@@ -1446,12 +1454,21 @@ var kitMarkers = []string{
 	"waf/web_acls/1/logging_evaluated",
 }
 
-// kitIgnore is what may change under a fault without a gap: the read-status
-// markers and the diagnostics block's warnings.
-func kitIgnore() []string {
-	out := []string{"/diagnostics"}
+// kitWaiverExpires is when the suite's waivers lapse and are read again.
+const kitWaiverExpires = "2027-12-11"
+
+// kitWaivers are the sign-in calls, whose answers change no value, and what
+// may change under a fault without a gap: the read-status markers and the
+// diagnostics block's warnings.
+func kitWaivers() []collectortest.Waiver {
+	const signIn = "This call is the run's sign-in. Its answer decides only whether the run starts and which credentials later calls sign with, so no value in the artifacts changes with it."
+	out := []collectortest.Waiver{
+		{Check: collectortest.WaiveInsensitive, Subject: "github.id_token.get", Reason: signIn, Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveInsensitive, Subject: "aws.sts.AssumeRoleWithWebIdentity", Reason: signIn, Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveIgnore, Subject: awsPath + " /diagnostics", Reason: "The diagnostics repeat the run's gaps in text, so a fault changes them as it should.", Expires: kitWaiverExpires},
+	}
 	for _, m := range kitMarkers {
-		out = append(out, "/accounts/0/"+m)
+		out = append(out, collectortest.Waiver{Check: collectortest.WaiveIgnore, Subject: awsPath + " /accounts/0/" + m, Reason: "This marker says whether a read succeeded, so a fault on the read changes it as it should, next to the gap the fault leaves.", Expires: kitWaiverExpires})
 	}
 	return out
 }
