@@ -21,6 +21,7 @@ func Spec(version, commit string) componentsdk.CollectorSpec {
 		Methods:     schema.Methods(),
 		Writes:      []string{cloudPostureSchema, accessPostureSchema, vulnScanningSchema},
 		TraceMap:    schema.TraceMap,
+		Levels:      schema.Levels,
 	}
 }
 

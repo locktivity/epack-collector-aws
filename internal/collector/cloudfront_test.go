@@ -90,7 +90,7 @@ func distributionListWithOrigin(origin string) string {
 		"<DomainName>d222222abcdef8.cloudfront.net</DomainName><Aliases><Quantity>0</Quantity></Aliases>" +
 		"<Origins><Quantity>1</Quantity><Items>" + origin + "</Items></Origins>" +
 		"<DefaultCacheBehavior><TargetOriginId>only</TargetOriginId><ViewerProtocolPolicy>redirect-to-https</ViewerProtocolPolicy></DefaultCacheBehavior>" +
-		"<ViewerCertificate><MinimumProtocolVersion>TLSv1.2_2021</MinimumProtocolVersion><SSLSupportMethod>sni-only</SSLSupportMethod></ViewerCertificate>" +
+		"<WebACLId></WebACLId><ViewerCertificate><MinimumProtocolVersion>TLSv1.2_2021</MinimumProtocolVersion><SSLSupportMethod>sni-only</SSLSupportMethod></ViewerCertificate>" +
 		"<Enabled>true</Enabled></DistributionSummary></Items></DistributionList>"
 }
 

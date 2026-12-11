@@ -19,13 +19,13 @@ import (
 // CloudPostureIAM holds an account's IAM values. Each is left out when its
 // detailed source was not read.
 type CloudPostureIAM struct {
-	MFACoveragePct                *float64 `json:"mfa_coverage_pct,omitempty"`
-	RootMFAEnabled                *bool    `json:"root_mfa_enabled,omitempty"`
-	RootAccessProtected           *bool    `json:"root_access_protected,omitempty"`
-	AccessKeyRotationCompliantPct *float64 `json:"access_key_rotation_compliant_pct,omitempty"`
-	UserCount                     *int     `json:"user_count,omitempty"`
-	AccessKeyUserCount            *int     `json:"access_key_user_count,omitempty"`
-	SAMLProviderCount             *int     `json:"saml_provider_count,omitempty"`
+	MFACoveragePct                Reading[float64] `json:"mfa_coverage_pct,omitzero"`
+	RootMFAEnabled                *bool            `json:"root_mfa_enabled,omitempty"`
+	RootAccessProtected           *bool            `json:"root_access_protected,omitempty"`
+	AccessKeyRotationCompliantPct Reading[float64] `json:"access_key_rotation_compliant_pct,omitzero"`
+	UserCount                     *int             `json:"user_count,omitempty"`
+	AccessKeyUserCount            *int             `json:"access_key_user_count,omitempty"`
+	SAMLProviderCount             *int             `json:"saml_provider_count,omitempty"`
 }
 
 // CloudPostureVulnScanning holds an account's Inspector status.
@@ -56,12 +56,13 @@ func mfaSource(evidence string) string {
 	return evidence
 }
 
-// normalizedIAM copies the IAM values whose detailed source was read.
+// normalizedIAM copies the IAM values whose detailed source was read. A
+// percentage over no users is written as null.
 func normalizedIAM(iam IAMMetrics) CloudPostureIAM {
 	out := CloudPostureIAM{}
 	if iam.CredentialReportEvaluated {
-		out.MFACoveragePct = pctFloat(iam.ConsoleMFAEnabled)
-		out.AccessKeyRotationCompliantPct = pctFloat(accessKeyRotationPercent(iam.usage.rotatedKeyUsers, iam.usage.keyUsers))
+		out.MFACoveragePct = Reading[float64]{Value: pctFloat(iam.ConsoleMFAEnabled), Read: true}
+		out.AccessKeyRotationCompliantPct = Reading[float64]{Value: pctFloat(accessKeyRotationPercent(iam.usage.rotatedKeyUsers, iam.usage.keyUsers)), Read: true}
 		out.UserCount = intPtr(iam.ConsoleUserCount)
 		out.AccessKeyUserCount = intPtr(iam.usage.keyUsers)
 	}

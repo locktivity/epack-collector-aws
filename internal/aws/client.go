@@ -2768,6 +2768,9 @@ func (c *AWSClient) GetInspectorSummaryFromSecurityHub(ctx context.Context, regi
 			if !findingOfAccount(finding, accountID) {
 				continue
 			}
+			if len(finding.Resources) == 0 {
+				return nil, errMissing(output.ResultMetadata, "GetFindings", "Resources for a finding")
+			}
 			summary.TotalFindings++
 
 			patched := isPatchedFinding(finding)

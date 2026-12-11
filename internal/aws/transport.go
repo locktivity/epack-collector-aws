@@ -440,5 +440,5 @@ func useTransport(cfg *aws.Config, client *http.Client) {
 	cfg.HTTPClient = client
 	cfg.Retryer = func() aws.Retryer { return aws.NopRetryer{} }
 	cfg.RetryMaxAttempts = 0
-	cfg.APIOptions = append(cfg.APIOptions, addCodedErrors, addRequireXMLDocument)
+	cfg.APIOptions = append(cfg.APIOptions, addCodedErrors, addRequireXMLDocument, addRequireFields)
 }

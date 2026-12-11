@@ -21,6 +21,13 @@ var V1 []byte
 //go:embed methods.json
 var methods []byte
 
+// Levels is levels.json: for each of trust, audit, and internal, the
+// question the level answers, what its output holds, and the access it adds
+// to the level below. --describe prints it in the collector's manifest.
+//
+//go:embed levels.json
+var Levels []byte
+
 // TraceMap is the map in trace-map.json, which links each field of the
 // artifacts to the calls and the code behind it, for
 // componentsdk.CollectorSpec.TraceMap. `make trace-map` rewrites it.

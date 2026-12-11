@@ -59,7 +59,7 @@ func (c *Collector) collectRDSMetrics(ctx context.Context, client *aws.AWSClient
 	paramErrByGroup := map[string]error{}
 	dmlByInstance := map[string]string{}
 	for _, inst := range instances {
-		if !strings.HasPrefix(inst.Engine, "postgres") || inst.ParameterGroupName == "" {
+		if !strings.HasPrefix(inst.Engine, "postgres") || inst.DBClusterIdentifier != "" || inst.ParameterGroupName == "" {
 			dmlByInstance[inst.DBInstanceIdentifier] = classifyDMLLogging(inst, nil, nil)
 			continue
 		}

@@ -30,11 +30,11 @@ func TestToCloudPosture_UncollectedIAMOmitted(t *testing.T) {
 	cloudPosture := output.ToCloudPosture()
 
 	iam := cloudPosture.Accounts[0].IAM
-	if iam.MFACoveragePct != nil {
-		t.Errorf("MFACoveragePct = %v, want nil", *iam.MFACoveragePct)
+	if iam.MFACoveragePct.Read {
+		t.Errorf("MFACoveragePct = %v, want left out", iam.MFACoveragePct.Value)
 	}
-	if iam.AccessKeyRotationCompliantPct != nil {
-		t.Errorf("AccessKeyRotationCompliantPct = %v, want nil", *iam.AccessKeyRotationCompliantPct)
+	if iam.AccessKeyRotationCompliantPct.Read {
+		t.Errorf("AccessKeyRotationCompliantPct = %v, want left out", iam.AccessKeyRotationCompliantPct.Value)
 	}
 	if iam.RootMFAEnabled != nil {
 		t.Errorf("RootMFAEnabled = %v, want nil", *iam.RootMFAEnabled)
@@ -82,8 +82,8 @@ func TestToCloudPosture_RootStateFromSummarySurvivesReportFailure(t *testing.T) 
 	}
 
 	iam := output.ToCloudPosture().Accounts[0].IAM
-	if iam.MFACoveragePct != nil {
-		t.Errorf("MFACoveragePct = %v, want nil", *iam.MFACoveragePct)
+	if iam.MFACoveragePct.Read {
+		t.Errorf("MFACoveragePct = %v, want left out", iam.MFACoveragePct.Value)
 	}
 	if iam.RootMFAEnabled == nil || !*iam.RootMFAEnabled {
 		t.Error("RootMFAEnabled != true, want true")
@@ -158,12 +158,12 @@ func TestToCloudPosture_IAMCounts(t *testing.T) {
 	if !pctIs(got.UserCount, 5) || !pctIs(got.AccessKeyUserCount, 3) || !pctIs(got.SAMLProviderCount, 1) {
 		t.Errorf("counts %s, %s, %s; want 5, 3, 1", showPct(got.UserCount), showPct(got.AccessKeyUserCount), showPct(got.SAMLProviderCount))
 	}
-	if got.AccessKeyRotationCompliantPct == nil || *got.AccessKeyRotationCompliantPct != 66 {
-		t.Errorf("access_key_rotation_compliant_pct = %v, want 66", got.AccessKeyRotationCompliantPct)
+	if v := got.AccessKeyRotationCompliantPct.Value; v == nil || *v != 66 {
+		t.Errorf("access_key_rotation_compliant_pct = %v, want 66", v)
 	}
 	got = posture.Accounts[1].IAM
-	if !pctIs(got.UserCount, 0) || !pctIs(got.AccessKeyUserCount, 0) || got.MFACoveragePct != nil || got.AccessKeyRotationCompliantPct != nil {
-		t.Errorf("no IAM users: counts %s and %s, percentages %v and %v; want 0, 0, and both left out",
+	if !pctIs(got.UserCount, 0) || !pctIs(got.AccessKeyUserCount, 0) || !nullReading(got.MFACoveragePct) || !nullReading(got.AccessKeyRotationCompliantPct) {
+		t.Errorf("no IAM users: counts %s and %s, percentages %v and %v; want 0, 0, and both null",
 			showPct(got.UserCount), showPct(got.AccessKeyUserCount), got.MFACoveragePct, got.AccessKeyRotationCompliantPct)
 	}
 	got = posture.Accounts[2].IAM

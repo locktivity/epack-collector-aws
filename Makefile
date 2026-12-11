@@ -1,9 +1,19 @@
-.PHONY: build test lint lint-forbidden-apis clean conformance trace-map sdk-test sdk-run
+.PHONY: build build-all check test checks lint govulncheck trace-map-check clean conformance trace-map sdk-test sdk-run
 
 BINARY_NAME := epack-collector-aws
+MAIN := ./cmd/epack-collector-aws
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
-COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo "unknown")
-EPACK_VERSION = $(shell go list -m -f '{{.Version}}' github.com/locktivity/epack)
+COMMIT := $(shell git rev-parse --verify HEAD 2>/dev/null || echo "unknown")
+LDFLAGS := -X 'main.Version=$(VERSION)' -X 'main.Commit=$(COMMIT)'
+# Every target runs as CI does: against the epack version go.mod pins, not a
+# go.work that points at a local checkout, and under go.mod's toolchain line,
+# the Go release CI installs. golangci-lint panics on a Go release newer than
+# the one it was built with. Set either variable in the environment to
+# override, such as GOWORK=../go.work make test.
+export GOWORK ?= off
+GO_TOOLCHAIN := $(shell sed -n 's/^toolchain \([^[:space:]]*\).*/\1/p' go.mod)
+export GOTOOLCHAIN ?= $(GO_TOOLCHAIN)
+EPACK_VERSION = $(shell GOWORK=off go list -m -f '{{.Version}}' github.com/locktivity/epack)
 # Variables the collector reads credentials from, as conformance-secrets in
 # .github/workflows/ci.yaml lists them. Conformance sets each to a canary
 # value, fails if any output prints it, and checks that the rejected
@@ -13,36 +23,46 @@ CONFORMANCE_SECRETS := AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY ACTIONS_ID_TOKEN_
 # above access keys, from signing a local run in to a real account.
 CONFORMANCE_ENV := AWS_PROFILE= AWS_SESSION_TOKEN= AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
 
-# Build the collector binary for the current platform
+# Everything CI checks, from a fresh clone, fastest failures first.
+check: lint checks test trace-map-check govulncheck conformance
+
 build:
-	go build -ldflags "-X main.Version=$(VERSION) -X main.Commit=$(COMMIT)" -o $(BINARY_NAME) ./cmd/$(BINARY_NAME)
+	go build -ldflags "$(LDFLAGS)" -o $(BINARY_NAME) $(MAIN)
 
-# Build for all platforms
 build-all:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-X main.Version=$(VERSION) -X main.Commit=$(COMMIT)" -o $(BINARY_NAME)-linux-amd64 ./cmd/$(BINARY_NAME)
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "-X main.Version=$(VERSION) -X main.Commit=$(COMMIT)" -o $(BINARY_NAME)-linux-arm64 ./cmd/$(BINARY_NAME)
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-X main.Version=$(VERSION) -X main.Commit=$(COMMIT)" -o $(BINARY_NAME)-darwin-amd64 ./cmd/$(BINARY_NAME)
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-X main.Version=$(VERSION) -X main.Commit=$(COMMIT)" -o $(BINARY_NAME)-darwin-arm64 ./cmd/$(BINARY_NAME)
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY_NAME)-linux-amd64 $(MAIN)
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY_NAME)-linux-arm64 $(MAIN)
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY_NAME)-darwin-amd64 $(MAIN)
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY_NAME)-darwin-arm64 $(MAIN)
 
-# Run tests
+# Runs the unit tests and the full collectortest suite, then runs them again
+# under the race detector with -short, where the suite makes only the
+# scenarios and a sample of faults, as CI's test and test-race jobs do. A kit
+# that runs past Go's default raises this and test-timeout in
+# .github/workflows/ci.yaml together.
+TEST_TIMEOUT ?= 30m
 test:
-	go test -race -v ./...
+	go test -timeout $(TEST_TIMEOUT) ./...
+	go test -race -short -timeout $(TEST_TIMEOUT) ./...
 
-# Lint code (downloads golangci-lint binary to match CI)
-GOLANGCI_LINT_VERSION := v2.9.0
-GOLANGCI_LINT := ./bin/golangci-lint
-
-$(GOLANGCI_LINT):
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b ./bin $(GOLANGCI_LINT_VERSION)
-
-lint: $(GOLANGCI_LINT) lint-forbidden-apis
-	$(GOLANGCI_LINT) run ./...
-
-# Fail the build if collector source references secret-reading AWS APIs.
-lint-forbidden-apis:
+# The repository's own checks, which CI runs after lint as checks: in
+# .github/workflows/ci.yaml lists them.
+checks:
 	./scripts/check-forbidden-apis.sh
 
-# Clean build artifacts
+# The golangci-lint version collector-ci.yaml defaults to, built by go run
+# under the toolchain above, so there is no install script and no binary to
+# keep current.
+GOLANGCI_LINT_VERSION := v2.15.0
+GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+lint:
+	$(GOLANGCI_LINT) run ./...
+
+# The govulncheck version collector-ci.yaml runs.
+GOVULNCHECK_VERSION := v1.8.0
+govulncheck:
+	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
+
 clean:
 	rm -f $(BINARY_NAME) $(BINARY_NAME)-*
 
@@ -53,12 +73,20 @@ conformance: build
 
 # Rewrites docs/schema/trace-map.json from the collectortest suites and the
 # source, at the epack version go.mod pins, as CI checks it. Commit the result.
+TRACE_MAP := docs/schema/trace-map.json
 trace-map:
 	go run -tags components github.com/locktivity/epack/cmd/epack@$(EPACK_VERSION) sdk map
 
-# SDK development commands (requires epack with components build)
-sdk-test: build
-	epack sdk test ./$(BINARY_NAME)
+# Fails when the committed map is stale, as CI does. A collector without one passes.
+trace-map-check:
+ifeq ($(wildcard $(TRACE_MAP)),)
+	@echo "There is no trace map at $(TRACE_MAP), so there is nothing to check. Run make trace-map to write one."
+else
+	go run -tags components github.com/locktivity/epack/cmd/epack@$(EPACK_VERSION) sdk map --check --out $(TRACE_MAP)
+endif
+
+sdk-test:
+	epack sdk test .
 
 sdk-run: build
 	epack sdk run ./$(BINARY_NAME)
