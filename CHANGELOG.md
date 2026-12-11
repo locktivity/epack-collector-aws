@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.8.7
+
 - The collector is built on epack v0.14.3. The test suite declares the checks it softens as waivers with a reason and an expiry date, and `make check` runs what CI runs.
 - An answer without a field the collector reads fails that call with `invalid_response`, so the values it feeds are left out with a gap instead of read from a default. Each call lists the fields AWS returns on every item, such as an Auto Scaling group's sizes, an ECS service's desired and running counts, an RDS instance's backup retention, deletion protection and parameter group, a trail's multi-Region and log validation flags, and an Inspector finding's severity and status. A field AWS leaves out to mean a value, such as a log group's KMS key or a target group with no load balancer, is still read as that value, and the test suite cites AWS's documentation for each one.
 - An organization account listing with no accounts, an Inspector finding with no resources, and a Security Hub finding with no resources each fail their read with `invalid_response`. Through v0.8.6 the finding was skipped or counted without its resources.
