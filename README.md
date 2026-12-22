@@ -218,6 +218,9 @@ The full machine-readable shape is in [docs/schema/v1.0.0.json](docs/schema/v1.0
         },
         "guardduty": {
           "enabled": true,
+          "enabled_in_all_regions": false,
+          "enabled_region_count": 2,
+          "region_count": 17,
           "unremediated_findings_over_48h": 1,
           "finding_notification": {
             "detector_regions_count": 2,

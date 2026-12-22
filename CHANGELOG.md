@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.8.8
+
+- GuardDuty in each account adds `enabled_region_count` and `region_count`, the regions where it is on and the regions scanned, named in the schema as the numerator and denominator of `enabled_in_all_regions`. A region whose detectors could not be read leaves `enabled_region_count` partly collected.
+
 ## v0.8.7
 
 - The collector is built on epack v0.14.3. The test suite declares the checks it softens as waivers with a reason and an expiry date, and `make check` runs what CI runs.

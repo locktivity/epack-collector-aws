@@ -200,7 +200,16 @@ type fakeGuardDuty struct {
 	// getFindingsDenied makes GetFindings fail with AccessDenied, as for a
 	// role with guardduty:ListFindings and without guardduty:GetFindings.
 	getFindingsDenied bool
+	// regions sets a region's detector to gdNoDetector, gdSuspended or
+	// gdDenied. A region it doesn't name has one enabled detector.
+	regions map[string]string
 }
+
+const (
+	gdNoDetector = "none"
+	gdSuspended  = "suspended"
+	gdDenied     = "denied"
+)
 
 type gdCondition struct {
 	Eq                 []string `json:"eq"`
@@ -307,9 +316,16 @@ func (g *fakeGuardDuty) client(t *testing.T) *aws.AWSClient {
 		host, path := r.URL.Host, r.URL.Path
 		switch {
 		case strings.HasPrefix(host, "guardduty."):
+			state := g.regions[strings.Split(host, ".")[1]]
 			switch {
+			case r.Method == http.MethodGet && path == "/detector" && state == gdDenied:
+				return reply(r, 403, "application/json", `{"message":"User is not authorized to perform: guardduty:ListDetectors","__type":"AccessDeniedException"}`)
+			case r.Method == http.MethodGet && path == "/detector" && state == gdNoDetector:
+				return reply(r, 200, "application/json", `{"detectorIds":[]}`)
 			case r.Method == http.MethodGet && path == "/detector":
 				return reply(r, 200, "application/json", `{"detectorIds":["`+detector+`"]}`)
+			case r.Method == http.MethodGet && path == "/detector/"+detector && state == gdSuspended:
+				return reply(r, 200, "application/json", `{"status":"DISABLED","findingPublishingFrequency":"SIX_HOURS","features":[]}`)
 			case r.Method == http.MethodGet && path == "/detector/"+detector:
 				return reply(r, 200, "application/json", `{"status":"ENABLED","findingPublishingFrequency":"SIX_HOURS","features":[]}`)
 			case r.Method == http.MethodGet && path == "/detector/"+detector+"/administrator":
@@ -393,9 +409,16 @@ func (g *fakeGuardDuty) client(t *testing.T) *aws.AWSClient {
 // scan runs the GuardDuty step for gdAccount at internal level.
 func (g *fakeGuardDuty) scan(t *testing.T) GuardDutyStatus {
 	t.Helper()
+	return g.scanRegions(t, "us-east-1")
+}
+
+// scanRegions runs the GuardDuty step for gdAccount at trust level across
+// regions.
+func (g *fakeGuardDuty) scanRegions(t *testing.T, regions ...string) GuardDutyStatus {
+	t.Helper()
 	c := newTestCollector(Config{})
 	var status GuardDutyStatus
-	c.collectGuardDutyStatus(context.Background(), g.client(t), []string{"us-east-1"}, gdAccount, &status, componentsdk.LevelInternal)
+	c.collectGuardDutyStatus(context.Background(), g.client(t), regions, gdAccount, &status, componentsdk.LevelInternal)
 	return status
 }
 
@@ -516,5 +539,50 @@ func TestCollectGuardDutyStatus_TruncationUnknownWhenFindingsCannotBeFetched(t *
 	if !status.FindingsTruncated || status.FindingsDroppedCount != 200 || len(status.Findings) != GuardDutyFindingsCap {
 		t.Errorf("FindingsTruncated = %v, FindingsDroppedCount = %d, len(Findings) = %d; want true, 200 and %d",
 			status.FindingsTruncated, status.FindingsDroppedCount, len(status.Findings), GuardDutyFindingsCap)
+	}
+}
+
+// A region counts toward enabled_region_count only when its detector is
+// ENABLED. A region with no detector or a suspended one is scanned and
+// counted in region_count.
+func TestCollectGuardDutyStatus_CountsTheRegionsWhereItIsOn(t *testing.T) {
+	g := &fakeGuardDuty{regions: map[string]string{"eu-west-1": gdNoDetector, "ap-south-1": gdSuspended}}
+
+	status := g.scanRegions(t, "us-east-1", "eu-west-1", "ap-south-1")
+
+	if status.EnabledRegionCount != 1 || status.RegionCount != 3 || status.EnabledInAllRegions {
+		t.Errorf("EnabledRegionCount = %d, RegionCount = %d, EnabledInAllRegions = %v; want 1, 3 and false",
+			status.EnabledRegionCount, status.RegionCount, status.EnabledInAllRegions)
+	}
+	if hasUnread(status.missing, "enabled_region_count", 1) || hasUnread(status.missing, "enabled_region_count", 0) {
+		t.Errorf("enabled_region_count is marked unread with every region read: %+v", status.missing)
+	}
+}
+
+// When every region has an enabled detector, the counts match.
+func TestCollectGuardDutyStatus_CountsEveryRegionWhenItIsOnEverywhere(t *testing.T) {
+	status := (&fakeGuardDuty{}).scanRegions(t, "us-east-1", "eu-west-1")
+
+	if status.EnabledRegionCount != 2 || status.RegionCount != 2 || !status.EnabledInAllRegions {
+		t.Errorf("EnabledRegionCount = %d, RegionCount = %d, EnabledInAllRegions = %v; want 2, 2 and true",
+			status.EnabledRegionCount, status.RegionCount, status.EnabledInAllRegions)
+	}
+}
+
+// A region whose detectors could not be listed is still in region_count, and
+// enabled_region_count is partly collected with that region unmeasured.
+func TestCollectGuardDutyStatus_LeavesTheEnabledCountPartialWhenARegionIsRefused(t *testing.T) {
+	g := &fakeGuardDuty{regions: map[string]string{"eu-west-1": gdDenied}}
+
+	status := g.scanRegions(t, "us-east-1", "eu-west-1")
+
+	if status.EnabledRegionCount != 1 || status.RegionCount != 2 {
+		t.Errorf("EnabledRegionCount = %d, RegionCount = %d; want 1 and 2", status.EnabledRegionCount, status.RegionCount)
+	}
+	if !hasUnread(status.missing, "enabled_region_count", 1) {
+		t.Errorf("enabled_region_count is not partly collected with 1 region unmeasured: %+v", status.missing)
+	}
+	if hasUnread(status.missing, "region_count", 0) || hasUnread(status.missing, "region_count", 1) {
+		t.Errorf("region_count is marked unread: %+v", status.missing)
 	}
 }

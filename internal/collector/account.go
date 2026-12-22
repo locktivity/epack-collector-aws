@@ -458,6 +458,7 @@ func (c *Collector) collectGuardDutyStatus(ctx context.Context, client *aws.AWSC
 	failedRegions := 0
 	var firstErr, findingsErr error
 	status.EnabledInAllRegions = len(regions) > 0
+	status.RegionCount = len(regions)
 	for i, region := range regions {
 		s := scans[i]
 		c.warnings = append(c.warnings, s.warnings...)
@@ -468,7 +469,9 @@ func (c *Collector) collectGuardDutyStatus(ctx context.Context, client *aws.AWSC
 			}
 			continue
 		}
-		if !guardDutyDetectorEnabled(s.detectors) {
+		if guardDutyDetectorEnabled(s.detectors) {
+			status.EnabledRegionCount++
+		} else {
 			status.EnabledInAllRegions = false
 		}
 		if len(s.detectors) == 0 {
@@ -512,7 +515,7 @@ func (c *Collector) collectGuardDutyStatus(ctx context.Context, client *aws.AWSC
 		if status.EnabledInAllRegions {
 			status.missing.addPartial(firstErr, failedRegions, "enabled_in_all_regions")
 		}
-		status.missing.addPartial(firstErr, failedRegions, "unremediated_findings_over_48h", "finding_notification")
+		status.missing.addPartial(firstErr, failedRegions, "enabled_region_count", "unremediated_findings_over_48h", "finding_notification")
 		if audit {
 			status.missing.add(firstErr, "detectors")
 		}
