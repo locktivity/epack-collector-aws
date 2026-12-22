@@ -837,9 +837,12 @@ type AccessAnalyzerRow struct {
 // have it enabled in some regions but not others.
 type GuardDutyStatus struct {
 	// Trust: EnabledInAllRegions is true when every scanned region has a
-	// detector whose status is ENABLED.
+	// detector whose status is ENABLED. EnabledRegionCount and RegionCount
+	// are its numerator and denominator.
 	Enabled                         bool `json:"enabled"`
 	EnabledInAllRegions             bool `json:"enabled_in_all_regions"`
+	EnabledRegionCount              int  `json:"enabled_region_count"`
+	RegionCount                     int  `json:"region_count"`
 	UnremediatedFindingsOver48Hours int  `json:"unremediated_findings_over_48h"`
 
 	// Trust summary plus audit-level rows; see the type's own doc.

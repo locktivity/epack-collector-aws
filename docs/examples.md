@@ -198,6 +198,9 @@ level, each account also carries its `account_id`, and
         },
         "guardduty": {
           "enabled": true,
+          "enabled_in_all_regions": false,
+          "enabled_region_count": 2,
+          "region_count": 17,
           "unremediated_findings_over_48h": 1,
           "finding_notification": {
             "detector_regions_count": 2,
