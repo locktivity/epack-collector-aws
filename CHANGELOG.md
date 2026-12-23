@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.8.9
+
 - Each count that a percentage or minimum divides by or ranges over has text in the schema for a count of 0, such as "No databases" for `rds.database_count`. A reader can show `rds.backup_retention_min` in an account with no databases as that text. `guardduty.region_count`, `scored_controls` and `inspector.total_affected_resources` have none: 0 there means the scan found no region, CIS has scored nothing yet, or Inspector has no findings, which can mean it is off.
 
 ## v0.8.8
