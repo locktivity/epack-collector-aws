@@ -15,7 +15,7 @@ type idcClient interface {
 	ListIdentityStoreGroups(ctx context.Context, region, identityStoreID string) ([]aws.IdentityStoreGroup, error)
 	ListIdentityStoreGroupMembers(ctx context.Context, region, identityStoreID string, groups []aws.IdentityStoreGroup) ([]aws.IdentityStoreGroup, error)
 	ListIdentityCenterPermissionSetARNs(ctx context.Context, region, instanceARN string) ([]string, error)
-	DescribeIdentityCenterPermissionSets(ctx context.Context, region, instanceARN string, arns []string, withInternalEnrichment bool) ([]aws.IdentityCenterPermissionSet, error)
+	DescribeIdentityCenterPermissionSets(ctx context.Context, region, instanceARN string, arns []string) ([]aws.IdentityCenterPermissionSet, error)
 	ListIdentityCenterAccountAssignments(ctx context.Context, region, instanceARN, accountID, permissionSetARN string) ([]aws.IdentityCenterAssignment, error)
 }
 
@@ -137,12 +137,17 @@ func (c *Collector) collectIdentityCenter(ctx context.Context, client idcClient,
 
 	// The rows describe the listing permission_set_count came from.
 	if arnsErr == nil {
-		permSets, err := client.DescribeIdentityCenterPermissionSets(ctx, inst.Region, inst.InstanceARN, arns, level.AtLeast(componentsdk.LevelInternal))
+		permSets, err := client.DescribeIdentityCenterPermissionSets(ctx, inst.Region, inst.InstanceARN, arns)
 		if err != nil {
 			c.warn("account %s: failed to describe IdC permission sets: %v", accountID, err)
 			status.missing.add(err, "permission_sets", "account_assignments")
 		} else {
 			status.PermissionSets = permissionSetsToInventory(permSets)
+			for _, ps := range permSets {
+				if ps.InlinePolicyErr != nil {
+					c.warn("account %s: failed to read the inline policy of IdC permission set %s: %v", accountID, ps.Name, ps.InlinePolicyErr)
+				}
+			}
 			var assignmentsErr error
 			status.AccountAssignments, status.AssignmentsEvaluated, status.AssignmentsTruncated, status.AssignmentsDroppedCount, assignmentsErr =
 				c.collectIdentityCenterAssignments(ctx, client, inst, permSets, accountID)
@@ -170,6 +175,7 @@ func (c *Collector) collectIdentityCenter(ctx context.Context, client idcClient,
 	}
 
 	c.recordUnread(idcAt, status.missing)
+	recordRowsUnread(c, idcAt.sub("permission_sets"), status.PermissionSets, func(r *IdentityCenterPermissionSetRow) unread { return r.missing })
 	recordRowsUnread(c, idcAt.sub("groups"), status.Groups, func(r *IdentityCenterGroupRow) unread { return r.missing })
 	return status
 }
@@ -347,6 +353,7 @@ func permissionSetsToInventory(in []aws.IdentityCenterPermissionSet) []IdentityC
 		if len(ps.ManagedPolicyARNs) > 0 {
 			row.ManagedPolicyARNs = append([]string(nil), ps.ManagedPolicyARNs...)
 		}
+		row.missing.add(ps.InlinePolicyErr, "has_inline_policy")
 		out = append(out, row)
 	}
 	return out

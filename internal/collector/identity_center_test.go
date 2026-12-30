@@ -139,7 +139,7 @@ func (f fakeIdcClient) ListIdentityCenterPermissionSetARNs(_ context.Context, _,
 	return arns, nil
 }
 
-func (f fakeIdcClient) DescribeIdentityCenterPermissionSets(_ context.Context, _, _ string, _ []string, _ bool) ([]aws.IdentityCenterPermissionSet, error) {
+func (f fakeIdcClient) DescribeIdentityCenterPermissionSets(_ context.Context, _, _ string, _ []string) ([]aws.IdentityCenterPermissionSet, error) {
 	return f.permSets, f.describeErr
 }
 
@@ -194,6 +194,28 @@ func TestCollectIdentityCenter_AuditIncludesRosterAndAssignments(t *testing.T) {
 	edge := status.AccountAssignments[0]
 	if edge.AccountID != "111111111111" || edge.PermissionSetARN != "ps-1" || edge.PrincipalType != "GROUP" || edge.PrincipalID != "g-1" {
 		t.Errorf("assignment edge = %+v", edge)
+	}
+}
+
+func TestCollectIdentityCenter_AuditIncludesPermissionSetPolicies(t *testing.T) {
+	c := newTestCollector(Config{})
+	client := rbacFakeClient()
+	client.permSets = []aws.IdentityCenterPermissionSet{
+		{ARN: "ps-1", Name: "AdminAccess", ManagedPolicyARNs: []string{"arn:aws:iam::aws:policy/AdministratorAccess"}, HasInlinePolicy: true},
+		{ARN: "ps-2", Name: "ReadOnly", InlinePolicyErr: errors.New("AccessDenied: no sso:GetInlinePolicyForPermissionSet")},
+	}
+
+	status := c.collectIdentityCenter(context.Background(), client, []string{"us-east-1"}, "111111111111", accountAt(0), componentsdk.LevelAudit)
+
+	if len(status.PermissionSets) != 2 {
+		t.Fatalf("permission sets = %+v, want both, the one whose inline policy was refused included", status.PermissionSets)
+	}
+	if ps := status.PermissionSets[0]; len(ps.ManagedPolicyARNs) != 1 || !ps.HasInlinePolicy {
+		t.Errorf("audit permission set = %+v, want its managed policy and inline policy flag", ps)
+	}
+	requireGap(t, c, "/accounts/0/identity_center/permission_sets/1/has_inline_policy")
+	if len(c.warnings) != 1 || !strings.Contains(c.warnings[0], "ReadOnly") {
+		t.Errorf("warnings = %v, want one naming the permission set", c.warnings)
 	}
 }
 

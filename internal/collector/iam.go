@@ -393,14 +393,12 @@ func (c *Collector) collectIAMRoles(ctx context.Context, client roleLister, acco
 				HasExternalTrust:        analysis.hasExternalTrust,
 				HasWildcardPrincipal:    analysis.hasWildcardPrincipal,
 				ExternalTrustAccountIDs: analysis.externalAccountIDs,
+				TrustPolicyJSON:         analysis.decodedPolicy,
 				appAccountIDs:           analysis.appAccountIDs,
 				appWildcard:             analysis.appWildcard,
 			}
 			if len(analysis.externalAccountIDs) > 0 {
 				row.ExternalTrustInOrg = orgAccounts.membership(analysis.externalAccountIDs)
-			}
-			if level.AtLeast(componentsdk.LevelInternal) {
-				row.TrustPolicyJSON = analysis.decodedPolicy
 			}
 			roles = append(roles, row)
 		}

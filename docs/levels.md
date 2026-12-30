@@ -9,9 +9,9 @@ much detail it gathers. There are three levels, and they are cumulative:
 
 | Level | Question it answers | What's in the artifact |
 |---|---|---|
-| `trust` (default) | Do they pass? | Aggregates and pass/fail flags only. No account IDs, ARNs, or names of users, resources, or findings. |
-| `audit` | Where is the gap? | Per-resource rows with identifying names and configuration detail. No per-user activity. |
-| `internal` | Who or what specifically? | Per-user activity, finding payloads, key ARNs, recent audit-log events. |
+| `trust` (default) | Are controls operating effectively? | Aggregates and pass/fail flags only. No account IDs, ARNs, or names of users, resources, or findings. |
+| `audit` | Can a reviewer independently verify the controls? | Per-resource rows with identifying names and configuration detail, including who and what has access: users, roles and their trust policies, permission sets and their policies, bucket policies, and security group rules. No per-user activity. |
+| `internal` | Can someone investigate and remediate issues? | Per-user activity, finding payloads, per-rule Config compliance, flow log status, bucket ACLs, key ARNs, descriptions, and tags. |
 
 ## Configuration
 
@@ -83,12 +83,12 @@ quote AWS's message, and name the resource.
   access features were read from. `users[]` (per-user MFA + access-key +
   console flags),
   `roles[]` (per-role ARN, external-trust flag, wildcard-principal flag,
-  the foreign principal account IDs, and a best-effort
+  the foreign principal account IDs, a best-effort
   `external_trust_in_org` determination backed by the
-  `organization_accounts_evaluated` marker).
+  `organization_accounts_evaluated` marker, and `trust_policy_json`, the
+  decoded trust policy document verbatim).
 - **internal**: `credential_report` (full per-user activity from the IAM
-  credential report: last-used dates, key rotation dates, password state);
-  `roles[].trust_policy_json` (the decoded trust policy document verbatim).
+  credential report: last-used dates, key rotation dates, password state).
 
 ### S3 (`s3`)
 
@@ -101,12 +101,13 @@ quote AWS's message, and name the resource.
   access log destination buckets from the denominator (they don't need their
   own logging).
 - **audit**: `buckets[]` per-bucket row (the same data the percentages were
-  computed from, plus region and `is_log_sink` flag). `default_encryption_enabled`
+  computed from, plus region, `is_log_sink` flag, and `policy`, the bucket
+  policy document verbatim). `default_encryption_enabled`
   is `null` when the bucket's encryption setting could not be evaluated. A
   `default_encryption_error_code` value records either the collection gap or a
   documented-baseline inference.
-- **internal**: per-bucket gains `policy`, `acl`, `lifecycle` sub-objects
-  fetched via per-bucket API calls.
+- **internal**: per-bucket gains `acl` and `lifecycle` sub-objects fetched
+  via per-bucket API calls.
 
 ### RDS (`rds`)
 
@@ -128,11 +129,12 @@ quote AWS's message, and name the resource.
 
 - **trust**: aggregate percentages for SSH/RDP open-to-world, each with the
   security group count it is taken of.
-- **audit**: `vpcs[]`, `security_groups[]` per-resource rows.
+- **audit**: `vpcs[]`, `security_groups[]` per-resource rows. Security group
+  rows carry per-rule `ingress_rules[]` with CIDR blocks and source-SG
+  references.
 - **internal**: VPC rows gain flow-log provenance: `flow_logs_evaluated`,
   `flow_logs_enabled` when evaluated, and `flow_logs_error_code` when the
-  status read failed. SG rows gain per-rule `ingress_rules[]` with CIDR
-  blocks and source-SG references.
+  status read failed.
 
 ### Account Security (`account_security`)
 
@@ -170,21 +172,21 @@ per-rule / per-finding detail at internal.
   provisioning; identity-system inventories are audit-level evidence, and no
   PII beyond the primary email is collected), `groups[]` with
   `member_user_ids`, `permission_sets[]` (name, session duration,
-  managed-policy count, provisioned account IDs), and `account_assignments[]`
+  managed-policy count, `managed_policy_arns`, `has_inline_policy`,
+  provisioned account IDs), and `account_assignments[]`
   (principal to permission set to account edges, meaningful only when
   `assignments_evaluated` is true, capped with truncation companions).
   Joining these reconstructs who can access which account with which
   permission set, entirely within the pack.
-- **internal**: permission-set rows gain `managed_policy_arns` and
-  `has_inline_policy`.
+- **internal**: no additions.
 
 ### Lambda (`lambda`)
 
 - **trust**: function count, deprecated-runtime count.
-- **audit**: `functions[]` per-function row (runtime, memory, timeout,
+- **audit**: `functions[]` per-function row (runtime, `role_arn`, memory, timeout,
   has-VPC, has-function-URL with auth type, has-resource-policy,
   deprecated-runtime flag), plus `public_function_url_count` aggregate.
-- **internal**: rows gain `arn`, `role_arn`, `kms_key_arn`, `layer_arns[]`,
+- **internal**: rows gain `arn`, `kms_key_arn`, `layer_arns[]`,
   `architectures[]`, `package_type`, `env_var_names[]` (KEYS ONLY; values
   are never collected).
 
@@ -194,9 +196,9 @@ per-rule / per-finding detail at internal.
   public IPs, default-VPC residency, instances with at-least-one-unencrypted-volume.
 - **audit**: `instances[]` per-instance row (type, state, launch time,
   image, VPC + subnet, in-default-VPC flag, public IP, IMDS config,
-  security groups, root volume encrypted).
-- **internal**: rows gain `iam_instance_profile_arn`, `key_name`, `tags`
-  (capped at 50 per instance), `attached_volume_ids[]`.
+  security groups, root volume encrypted, `iam_instance_profile_arn`,
+  `key_name`).
+- **internal**: rows gain `tags` (capped at 50 per instance), `attached_volume_ids[]`.
 
 ### ECS (`ecs`)
 
@@ -310,14 +312,15 @@ by `creation_date` DESC; GuardDuty findings by severity DESC).
 
 ## Privacy and storage at higher levels
 
-Some risks worth flagging when running at `internal`:
+Some risks worth flagging when running at `audit` or `internal`:
 
-- **Internal-level packs contain identifying data** (user lists, group
-  rosters, admin usernames, secret descriptions, IAM key references). Treat
+- **Packs at these levels contain identifying data.** From `audit` they hold
+  user lists, group rosters, role and bucket policies, and security group
+  rules. `internal` adds user activity, secret descriptions, and tags. Treat
   the resulting artifacts as you would treat any cloud-inventory export.
 - **Downgrades leave stale data.** If you collect at `internal` Monday and
   switch to `trust` Tuesday, Monday's artifact still contains internal
   data. There is no automatic purge of historical packs.
-- **Large estates at internal level can exceed default timeouts.** For
+- **Large estates at these levels can exceed default timeouts.** For
   accounts with thousands of resources, set a longer `--timeout` in
   epack.yaml.

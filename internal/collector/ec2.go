@@ -140,19 +140,21 @@ func countUnattachedVolumes(volumes map[string]aws.EBSVolumeState) (total, unenc
 // at EC2InstanceTagsCap, as truncateTags keeps them.
 func ec2InstanceToRow(inst aws.EC2Instance, region string, inDefaultVPC bool, rootVolumeEncrypted *bool, level componentsdk.Level) EC2InstanceRow {
 	row := EC2InstanceRow{
-		InstanceID:          inst.InstanceID,
-		Region:              region,
-		InstanceType:        inst.InstanceType,
-		State:               inst.State,
-		ImageID:             inst.ImageID,
-		VPCID:               inst.VPCID,
-		SubnetID:            inst.SubnetID,
-		InDefaultVPC:        inDefaultVPC,
-		HasPublicIP:         inst.HasPublicIP,
-		PublicIP:            inst.PublicIP,
-		HTTPTokens:          inst.HTTPTokens,
-		HTTPHopLimit:        inst.HTTPHopLimit,
-		RootVolumeEncrypted: rootVolumeEncrypted,
+		InstanceID:            inst.InstanceID,
+		Region:                region,
+		InstanceType:          inst.InstanceType,
+		State:                 inst.State,
+		ImageID:               inst.ImageID,
+		VPCID:                 inst.VPCID,
+		SubnetID:              inst.SubnetID,
+		InDefaultVPC:          inDefaultVPC,
+		HasPublicIP:           inst.HasPublicIP,
+		PublicIP:              inst.PublicIP,
+		HTTPTokens:            inst.HTTPTokens,
+		HTTPHopLimit:          inst.HTTPHopLimit,
+		RootVolumeEncrypted:   rootVolumeEncrypted,
+		IAMInstanceProfileARN: inst.IAMInstanceProfileARN,
+		KeyName:               inst.KeyName,
 	}
 	if inst.LaunchTime != nil {
 		row.LaunchTime = inst.LaunchTime.UTC().Format(time.RFC3339)
@@ -161,8 +163,6 @@ func ec2InstanceToRow(inst aws.EC2Instance, region string, inDefaultVPC bool, ro
 		row.SecurityGroupIDs = append([]string(nil), inst.SecurityGroupIDs...)
 	}
 	if level.AtLeast(componentsdk.LevelInternal) {
-		row.IAMInstanceProfileARN = inst.IAMInstanceProfileARN
-		row.KeyName = inst.KeyName
 		if len(inst.AttachedVolumeIDs) > 0 {
 			row.AttachedVolumeIDs = append([]string(nil), inst.AttachedVolumeIDs...)
 		}

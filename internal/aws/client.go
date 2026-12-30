@@ -98,7 +98,7 @@ type Client interface {
 	// scan; it returns an empty slice where the caller sees no instance.
 	ListIdentityCenterInstances(ctx context.Context, region string) ([]IdentityCenterInstance, error)
 	ListIdentityCenterPermissionSetARNs(ctx context.Context, region, instanceARN string) ([]string, error)
-	DescribeIdentityCenterPermissionSets(ctx context.Context, region, instanceARN string, arns []string, withInternalEnrichment bool) ([]IdentityCenterPermissionSet, error)
+	DescribeIdentityCenterPermissionSets(ctx context.Context, region, instanceARN string, arns []string) ([]IdentityCenterPermissionSet, error)
 	ListIdentityStoreUsers(ctx context.Context, region, identityStoreID string) ([]IdentityStoreUser, error)
 	ListIdentityStoreGroups(ctx context.Context, region, identityStoreID string) ([]IdentityStoreGroup, error)
 	ListIdentityStoreGroupMembers(ctx context.Context, region, identityStoreID string, groups []IdentityStoreGroup) ([]IdentityStoreGroup, error)

@@ -303,7 +303,7 @@ type IAMUser struct {
 // when every foreign account is a member of the same AWS Organization, false
 // when at least one is not, absent when membership could not be determined
 // (no Organizations visibility, or the external trust is wildcard-only).
-// TrustPolicyJSON carries the decoded trust policy document at internal only.
+// TrustPolicyJSON carries the decoded trust policy document.
 type IAMRole struct {
 	RoleName                string   `json:"role_name"`
 	ARN                     string   `json:"arn"`
@@ -311,9 +311,7 @@ type IAMRole struct {
 	HasWildcardPrincipal    bool     `json:"has_wildcard_principal"`
 	ExternalTrustAccountIDs []string `json:"external_trust_account_ids,omitempty"`
 	ExternalTrustInOrg      *bool    `json:"external_trust_in_org,omitempty"`
-
-	// Internal:
-	TrustPolicyJSON string `json:"trust_policy_json,omitempty"`
+	TrustPolicyJSON         string   `json:"trust_policy_json,omitempty"`
 
 	// appAccountIDs and appWildcard are the foreign accounts, and whether
 	// every principal, a statement lets assume the role without requiring
@@ -382,22 +380,22 @@ type S3Metrics struct {
 }
 
 // S3Bucket is a per-bucket audit-level inventory row.
-// Policy / ACL / Lifecycle are internal-only and omitted at audit.
+// ACL / Lifecycle are internal-only and omitted at audit.
 type S3Bucket struct {
 	// Audit:
-	Name                       string `json:"name"`
-	TLSEnforcement             string `json:"tls_enforcement,omitempty"`
-	Region                     string `json:"region,omitempty"`
-	PublicAccessBlocked        bool   `json:"public_access_blocked"`
-	DefaultEncryptionEnabled   *bool  `json:"default_encryption_enabled"`
-	DefaultEncryptionEvaluated bool   `json:"default_encryption_evaluated"`
-	DefaultEncryptionErrorCode string `json:"default_encryption_error_code,omitempty"`
-	VersioningEnabled          bool   `json:"versioning_enabled"`
-	LoggingEnabled             bool   `json:"logging_enabled"`
-	IsLogSink                  bool   `json:"is_log_sink,omitempty"`
+	Name                       string          `json:"name"`
+	TLSEnforcement             string          `json:"tls_enforcement,omitempty"`
+	Region                     string          `json:"region,omitempty"`
+	PublicAccessBlocked        bool            `json:"public_access_blocked"`
+	DefaultEncryptionEnabled   *bool           `json:"default_encryption_enabled"`
+	DefaultEncryptionEvaluated bool            `json:"default_encryption_evaluated"`
+	DefaultEncryptionErrorCode string          `json:"default_encryption_error_code,omitempty"`
+	VersioningEnabled          bool            `json:"versioning_enabled"`
+	LoggingEnabled             bool            `json:"logging_enabled"`
+	IsLogSink                  bool            `json:"is_log_sink,omitempty"`
+	Policy                     *S3BucketPolicy `json:"policy,omitempty"`
 
 	// Internal:
-	Policy    *S3BucketPolicy    `json:"policy,omitempty"`
 	ACL       *S3BucketACL       `json:"acl,omitempty"`
 	Lifecycle *S3BucketLifecycle `json:"lifecycle,omitempty"`
 
@@ -571,8 +569,8 @@ type RDSCluster struct {
 // NetworkMetrics contains network security posture.
 //
 // Trust-level fields are exposure aggregates across regions. Audit-level VPCs
-// and SecurityGroups surface per-resource rows. Per-VPC flow log status and
-// per-SG ingress rule detail are internal-level only.
+// and SecurityGroups surface per-resource rows, with each group's ingress
+// rules. Per-VPC flow log status is internal-level only.
 type NetworkMetrics struct {
 	// Trust: the exposure aggregates cover only regions that evaluated
 	// successfully. They are meaningful only when regions_failed is empty,
@@ -612,20 +610,18 @@ type VPCSummary struct {
 }
 
 // SecurityGroupSummary is a per-SG audit-level inventory row. The OpenToWorld*
-// booleans flag exposed ingress at audit; full ingress-rule detail (CIDRs,
-// ports, protocols) lands on the internal-level IngressRules slice.
+// booleans flag exposed ingress, and IngressRules has the full rule detail
+// (CIDRs, ports, protocols).
 type SecurityGroupSummary struct {
 	// Audit:
-	GroupID        string `json:"group_id"`
-	GroupName      string `json:"group_name,omitempty"`
-	Region         string `json:"region"`
-	VPCID          string `json:"vpc_id,omitempty"`
-	IsDefault      bool   `json:"is_default"`
-	OpenToWorldSSH bool   `json:"open_to_world_ssh"`
-	OpenToWorldRDP bool   `json:"open_to_world_rdp"`
-
-	// Internal:
-	IngressRules []SGIngressRule `json:"ingress_rules,omitempty"`
+	GroupID        string          `json:"group_id"`
+	GroupName      string          `json:"group_name,omitempty"`
+	Region         string          `json:"region"`
+	VPCID          string          `json:"vpc_id,omitempty"`
+	IsDefault      bool            `json:"is_default"`
+	OpenToWorldSSH bool            `json:"open_to_world_ssh"`
+	OpenToWorldRDP bool            `json:"open_to_world_rdp"`
+	IngressRules   []SGIngressRule `json:"ingress_rules,omitempty"`
 
 	// missing holds the values a failed read left unknown.
 	missing unread
@@ -1490,8 +1486,7 @@ type IAMPasswordPolicy struct {
 // the user and group inventory, group membership edges, and the account
 // assignment edges. Joining users, member_user_ids, account_assignments, and
 // permission_sets reconstructs who can access which account with which
-// permission set, entirely within the pack. Internal adds the managed-policy
-// ARNs attached to each permission set.
+// permission set and managed policies, entirely within the pack.
 type IdentityCenterStatus struct {
 	// Trust: resource-conditional sub-fields keep omitempty because their
 	// absence means "the IdC resource itself doesn't exist" (Enabled=false),
@@ -1537,7 +1532,6 @@ type IdentityCenterStatus struct {
 // IdentityCenterPermissionSetRow is a per-permission-set audit-level row.
 // SessionDurationISO8601 is the raw "PT8H" style string AWS returns;
 // ProvisionedAccountIDs lists the accounts the set is provisioned to.
-// ManagedPolicyARNs is empty at audit and populated at internal.
 // HasInlinePolicy is presence-only (never the document) since inline policies
 // may encode tenant-specific authz logic.
 type IdentityCenterPermissionSetRow struct {
@@ -1550,6 +1544,9 @@ type IdentityCenterPermissionSetRow struct {
 	ProvisionedAccountIDs  []string `json:"provisioned_account_ids"`
 	ManagedPolicyARNs      []string `json:"managed_policy_arns,omitempty"`
 	HasInlinePolicy        bool     `json:"has_inline_policy,omitempty"`
+
+	// missing holds the values a failed read left unknown.
+	missing unread
 }
 
 // IdentityCenterUserRow is a per-user audit-level row from the identity
@@ -1594,9 +1591,9 @@ type IdentityCenterAssignmentRow struct {
 // Trust-level aggregates summarize fleet shape and known risk signals
 // (deprecated runtimes, publicly-invokable function URLs). Audit surfaces the
 // per-function inventory the aggregates were computed from plus per-function
-// resource-policy presence and function-URL auth type. Internal projects more
-// fields from the same ListFunctions response (role / KMS / layers / env var
-// KEYS) without additional API calls.
+// execution role, resource-policy presence and function-URL auth type.
+// Internal projects more fields from the same ListFunctions response (KMS /
+// layers / env var KEYS) without additional API calls.
 type LambdaMetrics struct {
 	// Trust:
 	FunctionCount          int `json:"function_count"`
@@ -1616,7 +1613,7 @@ type LambdaMetrics struct {
 }
 
 // LambdaFunctionRow is a per-function audit-level row. Internal-level fields
-// (role/KMS/layers/env var KEYS/architectures/package_type) are populated from
+// (KMS/layers/env var KEYS/architectures/package_type) are populated from
 // the same ListFunctions response when the collector is running at internal
 // level — no additional API calls.
 //
@@ -1636,10 +1633,10 @@ type LambdaFunctionRow struct {
 	HasFunctionURL      bool   `json:"has_function_url,omitempty"`
 	FunctionURLAuthType string `json:"function_url_auth_type,omitempty"`
 	DeprecatedRuntime   bool   `json:"deprecated_runtime,omitempty"`
+	RoleARN             string `json:"role_arn,omitempty"`
 
 	// Internal:
 	ARN           string   `json:"arn,omitempty"`
-	RoleARN       string   `json:"role_arn,omitempty"`
 	KMSKeyARN     string   `json:"kms_key_arn,omitempty"`
 	LayerARNs     []string `json:"layer_arns,omitempty"`
 	Architectures []string `json:"architectures,omitempty"`
@@ -1655,10 +1652,9 @@ type LambdaFunctionRow struct {
 //
 // Trust aggregates count the fleet shape and the load-bearing risk signals
 // (IMDSv2 enforcement, public IPs, default-VPC residency, unencrypted volumes).
-// Audit surfaces per-instance rows the aggregates were computed from; internal
-// adds tags, the IAM instance profile ARN, the SSH key name, and the full
-// attached-volume list — fields that pair an instance with the identities and
-// blast-radius surfaces that touch it.
+// Audit surfaces per-instance rows the aggregates were computed from, with the
+// IAM instance profile ARN and the SSH key name; internal adds tags and the
+// full attached-volume list.
 type EC2Metrics struct {
 	// Trust:
 	InstanceCount                       int `json:"instance_count"`
@@ -1683,36 +1679,35 @@ type EC2Metrics struct {
 }
 
 // EC2InstanceRow is a per-instance audit-level row. Internal-level fields
-// (arn / iam_instance_profile_arn / key_name / tags / attached_volume_ids)
-// are populated when level >= internal — extracted from the same
-// DescribeInstances response with no additional API calls.
+// (tags / attached_volume_ids) are populated when level >= internal, from the
+// same DescribeInstances response with no additional API calls.
 //
 // RootVolumeEncrypted comes from a separate DescribeVolumes call joined in
 // the collector. It is nil for an instance with no EBS root volume, and left
 // out with a gap when the join fails.
 type EC2InstanceRow struct {
 	// Audit:
-	InstanceID          string   `json:"instance_id"`
-	Region              string   `json:"region"`
-	InstanceType        string   `json:"instance_type,omitempty"`
-	State               string   `json:"state,omitempty"`
-	LaunchTime          string   `json:"launch_time,omitempty"`
-	ImageID             string   `json:"image_id,omitempty"`
-	VPCID               string   `json:"vpc_id,omitempty"`
-	SubnetID            string   `json:"subnet_id,omitempty"`
-	InDefaultVPC        bool     `json:"in_default_vpc,omitempty"`
-	HasPublicIP         bool     `json:"has_public_ip,omitempty"`
-	PublicIP            string   `json:"public_ip,omitempty"`
-	HTTPTokens          string   `json:"imds_http_tokens,omitempty"`
-	HTTPHopLimit        int      `json:"imds_http_hop_limit,omitempty"`
-	SecurityGroupIDs    []string `json:"security_group_ids,omitempty"`
-	RootVolumeEncrypted *bool    `json:"root_volume_encrypted,omitempty"`
+	InstanceID            string   `json:"instance_id"`
+	Region                string   `json:"region"`
+	InstanceType          string   `json:"instance_type,omitempty"`
+	State                 string   `json:"state,omitempty"`
+	LaunchTime            string   `json:"launch_time,omitempty"`
+	ImageID               string   `json:"image_id,omitempty"`
+	VPCID                 string   `json:"vpc_id,omitempty"`
+	SubnetID              string   `json:"subnet_id,omitempty"`
+	InDefaultVPC          bool     `json:"in_default_vpc,omitempty"`
+	HasPublicIP           bool     `json:"has_public_ip,omitempty"`
+	PublicIP              string   `json:"public_ip,omitempty"`
+	HTTPTokens            string   `json:"imds_http_tokens,omitempty"`
+	HTTPHopLimit          int      `json:"imds_http_hop_limit,omitempty"`
+	SecurityGroupIDs      []string `json:"security_group_ids,omitempty"`
+	RootVolumeEncrypted   *bool    `json:"root_volume_encrypted,omitempty"`
+	IAMInstanceProfileARN string   `json:"iam_instance_profile_arn,omitempty"`
+	KeyName               string   `json:"key_name,omitempty"`
 
 	// Internal:
-	IAMInstanceProfileARN string            `json:"iam_instance_profile_arn,omitempty"`
-	KeyName               string            `json:"key_name,omitempty"`
-	Tags                  map[string]string `json:"tags,omitempty"`
-	AttachedVolumeIDs     []string          `json:"attached_volume_ids,omitempty"`
+	Tags              map[string]string `json:"tags,omitempty"`
+	AttachedVolumeIDs []string          `json:"attached_volume_ids,omitempty"`
 
 	// missing holds the values a failed read left unknown.
 	missing unread

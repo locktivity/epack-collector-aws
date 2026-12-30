@@ -118,12 +118,13 @@ func (c *Collector) collectS3Metrics(ctx context.Context, client s3Client, accou
 		for i := range metrics.Buckets {
 			metrics.Buckets[i].TLSEnforcement = transport[metrics.Buckets[i].Name]
 		}
+		c.setBucketPolicies(accountID, metrics.Buckets, byName)
 		if truncated {
 			c.warn("account %s: S3 bucket inventory truncated to %d (dropped %d)", accountID, S3BucketsCap, dropped)
 		}
 
 		if level.AtLeast(componentsdk.LevelInternal) {
-			c.enrichS3BucketsForInternal(ctx, client, accountID, metrics.Buckets, byName)
+			c.enrichS3BucketsForInternal(ctx, client, accountID, metrics.Buckets)
 		}
 		recordRowsUnread(c, s3At.sub("buckets"), metrics.Buckets, func(r *S3Bucket) unread { return r.missing })
 	}
@@ -347,14 +348,10 @@ type s3BucketEnricher interface {
 	GetBucketLifecycle(ctx context.Context, region, bucket string) (*aws.BucketLifecycle, error)
 }
 
-// enrichS3BucketsForInternal populates Policy / ACL / Lifecycle on each bucket
-// in place. The policy is the one the bucket listing read. A field that could
-// not be read is left out of its row with a warning, without affecting the
-// rest of the inventory.
-func (c *Collector) enrichS3BucketsForInternal(ctx context.Context, client s3BucketEnricher, accountID string, buckets []S3Bucket, byName map[string]aws.Bucket) {
+// setBucketPolicies puts each bucket's policy, read with the bucket, on its row.
+func (c *Collector) setBucketPolicies(accountID string, buckets []S3Bucket, byName map[string]aws.Bucket) {
 	for i := range buckets {
 		b := &buckets[i]
-		region := bucketRegion(b)
 		source := byName[b.Name]
 		switch {
 		case source.PolicyErr != nil:
@@ -363,6 +360,16 @@ func (c *Collector) enrichS3BucketsForInternal(ctx context.Context, client s3Buc
 		case source.Policy != nil:
 			b.Policy = &S3BucketPolicy{Document: source.Policy.Document}
 		}
+	}
+}
+
+// enrichS3BucketsForInternal populates ACL / Lifecycle on each bucket in place.
+// A field that could not be read is left out of its row with a warning,
+// without affecting the rest of the inventory.
+func (c *Collector) enrichS3BucketsForInternal(ctx context.Context, client s3BucketEnricher, accountID string, buckets []S3Bucket) {
+	for i := range buckets {
+		b := &buckets[i]
+		region := bucketRegion(b)
 		c.fetchBucketACL(ctx, client, accountID, region, b)
 		c.fetchBucketLifecycle(ctx, client, accountID, region, b)
 	}

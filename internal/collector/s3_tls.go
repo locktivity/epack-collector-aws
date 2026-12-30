@@ -26,9 +26,8 @@ const (
 	tlsEnforcementUnknown  = "unknown"
 )
 
-// classifyBucketTransport fetches each bucket's policy and classifies its TLS
-// enforcement. The policy document itself is discarded here; internal-level
-// enrichment refetches it for the inventory rows.
+// classifyBucketTransport classifies each bucket's TLS enforcement from the
+// policy read with the bucket.
 func classifyBucketTransport(buckets []aws.Bucket) map[string]string {
 	out := make(map[string]string, len(buckets))
 	for _, b := range buckets {

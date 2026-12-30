@@ -37,7 +37,10 @@ func TestLambdaFunctionToRow_AuditOmitsInternalFields(t *testing.T) {
 	if row.LastModified != "2026-05-14T10:00:00Z" {
 		t.Errorf("expected RFC3339 last_modified, got %q", row.LastModified)
 	}
-	if row.ARN != "" || row.RoleARN != "" || row.KMSKeyARN != "" {
+	if row.RoleARN != "arn:aws:iam::123:role/lambda-exec" {
+		t.Errorf("audit-level row must carry the execution role: %+v", row)
+	}
+	if row.ARN != "" || row.KMSKeyARN != "" {
 		t.Errorf("audit-level row must omit internal-only ARNs: %+v", row)
 	}
 	if len(row.EnvVarNames) != 0 || len(row.LayerARNs) != 0 || len(row.Architectures) != 0 {

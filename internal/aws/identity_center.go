@@ -52,12 +52,12 @@ func (c *AWSClient) ListIdentityCenterPermissionSetARNs(ctx context.Context, reg
 }
 
 // DescribeIdentityCenterPermissionSets describes the permission sets with the
-// given ARNs on the instance, with the accounts each is provisioned to. When
-// withInternalEnrichment is true, each row additionally carries the attached
-// managed-policy ARNs and a HasInlinePolicy flag. Policy contents are not
-// fetched, since they encode tenant-specific authorization logic and
-// shouldn't land in evidence packs.
-func (c *AWSClient) DescribeIdentityCenterPermissionSets(ctx context.Context, region, instanceARN string, arns []string, withInternalEnrichment bool) ([]IdentityCenterPermissionSet, error) {
+// given ARNs on the instance, with the accounts each is provisioned to, the
+// attached managed-policy ARNs, and a HasInlinePolicy flag. Policy contents
+// are not returned, since they encode tenant-specific authorization logic and
+// shouldn't land in evidence packs. A failed inline policy read is set on its
+// permission set and does not fail the listing.
+func (c *AWSClient) DescribeIdentityCenterPermissionSets(ctx context.Context, region, instanceARN string, arns []string) ([]IdentityCenterPermissionSet, error) {
 	cfg := c.cfg.Copy()
 	cfg.Region = region
 	client := ssoadmin.NewFromConfig(cfg)
@@ -84,14 +84,8 @@ func (c *AWSClient) DescribeIdentityCenterPermissionSets(ctx context.Context, re
 			return nil, err
 		}
 		ps.ManagedPoliciesCount = len(mp) + customer
-		if withInternalEnrichment {
-			ps.ManagedPolicyARNs = mp
-			inlinePresent, err := permissionSetHasInlinePolicy(ctx, client, instanceARN, arn)
-			if err != nil {
-				return nil, err
-			}
-			ps.HasInlinePolicy = inlinePresent
-		}
+		ps.ManagedPolicyARNs = mp
+		ps.HasInlinePolicy, ps.InlinePolicyErr = permissionSetHasInlinePolicy(ctx, client, instanceARN, arn)
 		out = append(out, ps)
 	}
 	return out, nil

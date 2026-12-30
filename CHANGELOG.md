@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.8.10
+
+- The audit level shows what each identity can reach. `iam.roles[].trust_policy_json`, `s3.buckets[].policy`, `network.security_groups[].ingress_rules`, `identity_center.permission_sets[].managed_policy_arns` and `has_inline_policy`, `lambda.functions[].role_arn`, and `ec2.instances[].iam_instance_profile_arn` and `key_name` were at the internal level only. An audit run needs no new permission. It makes one more call for each IAM Identity Center permission set, `sso:GetInlinePolicyForPermissionSet`, which the audit policy already lists.
+- When the inline policy of a permission set cannot be read, only that row's `has_inline_policy` is left out, with a gap. Before, the whole list of permission sets was.
 
 ## v0.8.9
 

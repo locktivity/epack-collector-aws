@@ -82,13 +82,13 @@ func lambdaFunctionToRow(f aws.LambdaFunction, region string, level componentsdk
 		CodeSize:          f.CodeSize,
 		HasVPCConfig:      f.HasVPCConfig,
 		DeprecatedRuntime: DeprecatedLambdaRuntimes[f.Runtime],
+		RoleARN:           f.RoleARN,
 	}
 	if f.LastModified != nil {
 		row.LastModified = f.LastModified.UTC().Format(time.RFC3339)
 	}
 	if level.AtLeast(componentsdk.LevelInternal) {
 		row.ARN = f.ARN
-		row.RoleARN = f.RoleARN
 		row.KMSKeyARN = f.KMSKeyARN
 		row.PackageType = f.PackageType
 		row.DeadLetterARN = f.DeadLetterARN

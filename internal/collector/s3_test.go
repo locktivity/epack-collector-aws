@@ -341,13 +341,8 @@ func TestEnrichS3BucketsForInternal_PopulatesAllFields(t *testing.T) {
 	}
 
 	c := newTestCollector(Config{})
-	c.enrichS3BucketsForInternal(context.Background(), enricher, "111111111111", buckets, map[string]aws.Bucket{
-		"alpha": {Name: "alpha", Policy: &aws.BucketPolicy{Document: `{"Version":"2012-10-17","Statement":[]}`}},
-	})
+	c.enrichS3BucketsForInternal(context.Background(), enricher, "111111111111", buckets)
 
-	if buckets[0].Policy == nil || !strings.Contains(buckets[0].Policy.Document, "2012-10-17") {
-		t.Errorf("Policy not populated correctly: %+v", buckets[0].Policy)
-	}
 	if buckets[0].ACL == nil || buckets[0].ACL.OwnerID != "owner123" || len(buckets[0].ACL.Grants) != 1 {
 		t.Errorf("ACL not populated correctly: %+v", buckets[0].ACL)
 	}
@@ -362,9 +357,9 @@ func TestEnrichS3BucketsForInternal_PopulatesAllFields(t *testing.T) {
 	}
 }
 
-func TestEnrichS3BucketsForInternal_AbsentPolicyAndLifecycle(t *testing.T) {
-	// Most buckets have no policy or lifecycle config — both should remain nil
-	// (omitempty drops them from the artifact) without producing warnings.
+func TestEnrichS3BucketsForInternal_AbsentLifecycle(t *testing.T) {
+	// Most buckets have no lifecycle config, which should remain nil
+	// (omitempty drops it from the artifact) without producing warnings.
 	buckets := []S3Bucket{{Name: "no-extras", Region: "us-east-1"}}
 	enricher := fakeS3Enricher{
 		acls: map[string]*aws.BucketACL{
@@ -374,13 +369,8 @@ func TestEnrichS3BucketsForInternal_AbsentPolicyAndLifecycle(t *testing.T) {
 	}
 
 	c := newTestCollector(Config{})
-	c.enrichS3BucketsForInternal(context.Background(), enricher, "111111111111", buckets, map[string]aws.Bucket{
-		"no-extras": {Name: "no-extras"},
-	})
+	c.enrichS3BucketsForInternal(context.Background(), enricher, "111111111111", buckets)
 
-	if buckets[0].Policy != nil {
-		t.Errorf("expected nil Policy for absent-policy bucket, got %+v", buckets[0].Policy)
-	}
 	if buckets[0].Lifecycle != nil {
 		t.Errorf("expected nil Lifecycle for absent-lifecycle bucket, got %+v", buckets[0].Lifecycle)
 	}
@@ -388,27 +378,33 @@ func TestEnrichS3BucketsForInternal_AbsentPolicyAndLifecycle(t *testing.T) {
 		t.Errorf("expected ACL to populate")
 	}
 	if len(c.warnings) != 0 {
-		t.Errorf("absent-policy / absent-lifecycle is not an error condition; got warnings: %v", c.warnings)
+		t.Errorf("an absent lifecycle is not an error condition; got warnings: %v", c.warnings)
 	}
 }
 
-func TestEnrichS3BucketsForInternal_AccessDeniedDiagnostic(t *testing.T) {
-	buckets := []S3Bucket{{Name: "denied-bucket", Region: "us-east-1"}}
+func TestSetBucketPolicies(t *testing.T) {
+	document := `{"Version":"2012-10-17","Statement":[]}`
 	denied := errors.New("AccessDenied: caller has no s3:GetBucketPolicy permission on this bucket")
+	buckets := []S3Bucket{{Name: "with-policy"}, {Name: "no-policy"}, {Name: "denied-bucket"}}
 
 	c := newTestCollector(Config{})
-	c.enrichS3BucketsForInternal(context.Background(), fakeS3Enricher{}, "111111111111", buckets, map[string]aws.Bucket{
+	c.setBucketPolicies("111111111111", buckets, map[string]aws.Bucket{
+		"with-policy":   {Name: "with-policy", Policy: &aws.BucketPolicy{Document: document}},
+		"no-policy":     {Name: "no-policy"},
 		"denied-bucket": {Name: "denied-bucket", PolicyErr: denied},
 	})
 
-	if buckets[0].Policy != nil {
-		t.Errorf("expected nil Policy on AccessDenied, got %+v", buckets[0].Policy)
+	if buckets[0].Policy == nil || buckets[0].Policy.Document != document {
+		t.Errorf("policy = %+v, want the document AWS returned", buckets[0].Policy)
 	}
-	if !hasUnread(buckets[0].missing, "policy", 0) {
-		t.Errorf("the policy is not marked unread: %+v", buckets[0].missing)
+	if buckets[1].Policy != nil || hasUnread(buckets[1].missing, "policy", 0) {
+		t.Errorf("a bucket with no policy = %+v, want no policy and nothing unread", buckets[1])
+	}
+	if buckets[2].Policy != nil || !hasUnread(buckets[2].missing, "policy", 0) {
+		t.Errorf("a bucket whose policy was refused = %+v, want no policy, marked unread", buckets[2])
 	}
 	if len(c.warnings) != 1 {
-		t.Fatalf("expected 1 warning for AccessDenied, got %d: %v", len(c.warnings), c.warnings)
+		t.Fatalf("expected 1 warning, for the refused policy, got %d: %v", len(c.warnings), c.warnings)
 	}
 	if !strings.Contains(c.warnings[0], "denied-bucket") || !strings.Contains(c.warnings[0], "s3:GetBucketPolicy") {
 		t.Errorf("warning missing structured detail: %q", c.warnings[0])
@@ -424,9 +420,7 @@ func TestEnrichS3BucketsForInternal_NonAccessDeniedErrorEmitsGenericWarning(t *t
 	}
 
 	c := newTestCollector(Config{})
-	c.enrichS3BucketsForInternal(context.Background(), enricher, "111111111111", buckets, map[string]aws.Bucket{
-		"transient": {Name: "transient"},
-	})
+	c.enrichS3BucketsForInternal(context.Background(), enricher, "111111111111", buckets)
 
 	if len(c.warnings) != 1 {
 		t.Fatalf("expected 1 warning for transient error, got %d: %v", len(c.warnings), c.warnings)

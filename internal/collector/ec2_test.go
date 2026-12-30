@@ -42,8 +42,8 @@ func TestEC2InstanceToRow_AuditOmitsInternalFields(t *testing.T) {
 	if row.RootVolumeEncrypted == nil || !*row.RootVolumeEncrypted {
 		t.Errorf("RootVolumeEncrypted should be true")
 	}
-	if row.IAMInstanceProfileARN != "" || row.KeyName != "" {
-		t.Errorf("audit-level row must omit internal-only fields: %+v", row)
+	if row.IAMInstanceProfileARN != "arn:aws:iam::123:instance-profile/x" || row.KeyName != "alice" {
+		t.Errorf("audit-level row must carry the instance profile and key name: %+v", row)
 	}
 	if len(row.Tags) != 0 || len(row.AttachedVolumeIDs) != 0 {
 		t.Errorf("audit-level row must omit internal-only slices: %+v", row)

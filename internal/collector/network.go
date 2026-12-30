@@ -131,12 +131,10 @@ func (c *Collector) collectSecurityGroupMetrics(ctx context.Context, client *aws
 				IsDefault:      sg.IsDefault,
 				OpenToWorldSSH: exposure.hasOpenSSH,
 				OpenToWorldRDP: exposure.hasOpenRDP,
+				IngressRules:   sgIngressRuleRows(sg.IngressRules),
 			}
 			row.missing.add(exposure.sshErr, "open_to_world_ssh")
 			row.missing.add(exposure.rdpErr, "open_to_world_rdp")
-			if level.AtLeast(componentsdk.LevelInternal) {
-				row.IngressRules = sgIngressRulesToInternal(sg.IngressRules)
-			}
 			result.SecurityGroups = append(result.SecurityGroups, row)
 		}
 	}
@@ -144,11 +142,11 @@ func (c *Collector) collectSecurityGroupMetrics(ctx context.Context, client *aws
 	return nil
 }
 
-// sgIngressRulesToInternal projects per-SG ingress rules onto the internal-level
-// emission. CIDR, source-SG and prefix-list ingress are surfaced. A rule with
+// sgIngressRuleRows projects per-SG ingress rules onto their rows. CIDR,
+// source-SG and prefix-list ingress are surfaced. A rule with
 // none of them set (degenerate config) still gets a row, so the absence of
 // allowed sources is visible.
-func sgIngressRulesToInternal(in []aws.SecurityGroupRule) []SGIngressRule {
+func sgIngressRuleRows(in []aws.SecurityGroupRule) []SGIngressRule {
 	if len(in) == 0 {
 		return nil
 	}

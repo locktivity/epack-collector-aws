@@ -3,8 +3,8 @@
 The AWS collector gathers security posture metrics from AWS accounts. The
 amount of detail it gathers is controlled by an optional `level` config knob
 with three values: `trust` (default, pass/fail posture only), `audit` (adds
-per-resource breakdowns), and `internal` (adds raw identifying detail for
-breach investigation). See [levels.md](levels.md) for the full contract.
+per-resource breakdowns and access detail), and `internal` (adds user
+activity and finding detail for investigations). See [levels.md](levels.md) for the full contract.
 
 This page lists the surfaces and their trust-level signals. Per-level field
 breakdowns live in [levels.md](levels.md); the machine-readable shape lives

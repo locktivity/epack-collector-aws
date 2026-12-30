@@ -220,13 +220,13 @@ func TestMergeNetworkMetrics_EmptyAuditSlicesStayEmpty(t *testing.T) {
 	}
 }
 
-func TestSGIngressRulesToInternal_ProjectsAllFields(t *testing.T) {
+func TestSGIngressRuleRows_ProjectsAllFields(t *testing.T) {
 	in := []aws.SecurityGroupRule{
 		{Protocol: "tcp", FromPort: 22, ToPort: 22, CIDRBlocks: []string{"0.0.0.0/0"}},
 		{Protocol: "tcp", FromPort: 443, ToPort: 443, CIDRBlocks: []string{"10.0.0.0/8", "192.168.0.0/16"}},
 		{Protocol: "-1", FromPort: 0, ToPort: 0, CIDRBlocks: nil}, // all-protocols rule with no CIDR (source-SG only — surfaces with empty CIDRs)
 	}
-	out := sgIngressRulesToInternal(in)
+	out := sgIngressRuleRows(in)
 	if len(out) != 3 {
 		t.Fatalf("expected 3 rules, got %d", len(out))
 	}
@@ -241,30 +241,30 @@ func TestSGIngressRulesToInternal_ProjectsAllFields(t *testing.T) {
 	}
 }
 
-func TestSGIngressRulesToInternal_NilInputReturnsNil(t *testing.T) {
-	if out := sgIngressRulesToInternal(nil); out != nil {
+func TestSGIngressRuleRows_NilInputReturnsNil(t *testing.T) {
+	if out := sgIngressRuleRows(nil); out != nil {
 		t.Errorf("expected nil for nil input (omitempty drops the field), got %v", out)
 	}
 }
 
-func TestSGIngressRulesToInternal_DefensiveCopyCIDRs(t *testing.T) {
+func TestSGIngressRuleRows_DefensiveCopyCIDRs(t *testing.T) {
 	// Mutating the input slice's CIDRBlocks after projection must not affect
 	// the projected output (defensive copy via append(nil, ...)).
 	cidrs := []string{"10.0.0.0/8"}
 	in := []aws.SecurityGroupRule{{Protocol: "tcp", FromPort: 80, ToPort: 80, CIDRBlocks: cidrs}}
-	out := sgIngressRulesToInternal(in)
+	out := sgIngressRuleRows(in)
 	cidrs[0] = "MUTATED"
 	if out[0].CIDRBlocks[0] != "10.0.0.0/8" {
 		t.Errorf("projected CIDRs aliased input slice; got %q after mutation", out[0].CIDRBlocks[0])
 	}
 }
 
-func TestSGIngressRulesToInternal_SurfacesSourceSGIDs(t *testing.T) {
+func TestSGIngressRuleRows_SurfacesSourceSGIDs(t *testing.T) {
 	in := []aws.SecurityGroupRule{
 		{Protocol: "-1", FromPort: 0, ToPort: 0, SourceSGIDs: []string{"sg-aaa", "sg-bbb"}},
 		{Protocol: "tcp", FromPort: 443, ToPort: 443, CIDRBlocks: []string{"10.0.0.0/8"}, SourceSGIDs: []string{"sg-ccc"}},
 	}
-	out := sgIngressRulesToInternal(in)
+	out := sgIngressRuleRows(in)
 	if len(out) != 2 {
 		t.Fatalf("expected 2 rules, got %d", len(out))
 	}

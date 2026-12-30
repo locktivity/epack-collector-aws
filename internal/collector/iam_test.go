@@ -1094,8 +1094,8 @@ func TestCollectIAMRoles_InOrgDetermination(t *testing.T) {
 	if local.HasExternalTrust {
 		t.Error("local: expected no external trust")
 	}
-	if mixed.TrustPolicyJSON != "" {
-		t.Errorf("audit level must not carry the trust policy document, got %q", mixed.TrustPolicyJSON)
+	if mixed.TrustPolicyJSON != external {
+		t.Errorf("audit level must carry the decoded trust policy, got %q", mixed.TrustPolicyJSON)
 	}
 }
 
@@ -1198,24 +1198,6 @@ func TestCollectIAMRoles_UnknownWithoutOrgVisibility(t *testing.T) {
 	}
 	if !roles[0].HasExternalTrust {
 		t.Error("expected external trust flag regardless of org visibility")
-	}
-}
-
-func TestCollectIAMRoles_TrustPolicyAtInternal(t *testing.T) {
-	current := "203984714075"
-	policy := `{"Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111111111111:root"}}]}`
-	client := fakeRoleLister{roles: []aws.Role{
-		{RoleName: "xacct", ARN: "arn:aws:iam::203984714075:role/xacct", AssumeRolePolicyDocument: url.QueryEscape(policy)},
-	}}
-
-	c := newTestCollector(Config{})
-	roles, err := c.collectIAMRoles(context.Background(), client, current, componentsdk.LevelInternal, nil)
-
-	if err != nil {
-		t.Fatal(err)
-	}
-	if roles[0].TrustPolicyJSON != policy {
-		t.Errorf("internal level must carry the decoded trust policy, got %q", roles[0].TrustPolicyJSON)
 	}
 }
 

@@ -569,10 +569,9 @@ type IdentityCenterInstance struct {
 }
 
 // IdentityCenterPermissionSet is one permission set provisioned to the
-// instance. ManagedPolicyARNs is empty unless the caller requested internal-
-// level enrichment; HasInlinePolicy is similarly populated at internal level
-// (presence only, not contents — the policy document may encode tenant-specific
-// authorization logic).
+// instance. HasInlinePolicy is presence only, not contents, since the policy
+// document may encode tenant-specific authorization logic. InlinePolicyErr is
+// set when the inline policy could not be read.
 type IdentityCenterPermissionSet struct {
 	ARN                    string
 	Name                   string
@@ -583,6 +582,7 @@ type IdentityCenterPermissionSet struct {
 	ProvisionedAccountIDs  []string
 	ManagedPolicyARNs      []string
 	HasInlinePolicy        bool
+	InlinePolicyErr        error
 }
 
 // IdentityStoreUser is one user in the identity store. PrimaryEmail is the

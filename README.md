@@ -9,7 +9,7 @@ Collects AWS account security posture metrics for the epack ecosystem.
 - **IAM**: MFA coverage, password policies, access-key rotation, root-account state, and the SAML providers and IAM Identity Center roles people sign in through; per-user / per-role inventory + full credential report at higher levels.
 - **S3**: encryption, public-access blocks, versioning, logging; per-bucket policy / ACL / lifecycle at higher levels.
 - **RDS**: encryption, public accessibility, deletion protection, backups, Multi-AZ; per-instance / per-cluster rows.
-- **Network**: security-group analysis; per-VPC inventory with internal-level flow log status and per-SG-rule inventory.
+- **Network**: security-group analysis; per-VPC and per-SG-rule inventory, with flow log status at the internal level.
 - **WAF**: web ACL coverage of internet-facing entry points (application load balancers, CloudFront distributions) and rate-limiting enforcement; per-ACL rule inventory at higher levels.
 - **Account security services**: CloudTrail, AWS Config (with per-rule compliance), GuardDuty (with finding notification and per-finding triage), Security Hub, Inspector (with its coverage and open findings in each scanned region).
 - **Identity Center (IAM Identity Center / AWS SSO)**: the instance in any scanned region, whether users' MFA is set at an external identity provider, and user / group / permission-set inventory.
@@ -39,8 +39,8 @@ make build
 
 An optional `level` config field controls how much detail the collector gathers.
 Three values: `trust` (default — pass/fail posture only), `audit` (adds
-per-resource breakdowns), `internal` (adds raw identifying detail for breach
-investigation). Levels are cumulative — `internal` ⊃ `audit` ⊃ `trust`.
+per-resource breakdowns and access detail), `internal` (adds user activity and
+finding detail for investigations). Levels are cumulative — `internal` ⊃ `audit` ⊃ `trust`.
 
 ```yaml
 collectors:
