@@ -24,6 +24,9 @@ func normalizeForLevel(p *AccountPosture, level componentsdk.Level) {
 	if p.IAM.Users == nil {
 		p.IAM.Users = []IAMUser{}
 	}
+	if p.IAM.Groups == nil {
+		p.IAM.Groups = []IAMGroup{}
+	}
 	if p.IAM.Roles == nil {
 		p.IAM.Roles = []IAMRole{}
 	}

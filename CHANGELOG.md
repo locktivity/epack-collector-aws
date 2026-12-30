@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.11
+
+- The audit level lists what gives each IAM user its access. `iam.users[]` adds `groups`, the names of the groups the user belongs to, `attached_policy_arns` and `inline_policy_names`, the user's own policies, and `permissions_boundary_arn`, the policy that limits what they allow, for a user that has one. `iam.groups[]` is new, with the same two policy lists for each group that has a member. The policy documents are not collected.
+- An audit run reads the IAM users and groups with one listing, up to 1,000 of them in each call, when its policy allows `iam:GetAccountAuthorizationDetails`. Add that action to the policy of a role that collects at audit or above. Without it, the run reads each IAM user on its own, five at a time, with the actions the trust-level policy already allows, and leaves nothing out. With thousands of IAM users, that can take longer than the 10 minutes a run is allowed. Both ways read every IAM user, where earlier versions read only the users with a console password or an active access key, and they do so when `collect` leaves out `access-posture`.
+
 ## v0.8.10
 
 - The audit level shows what each identity can reach. `iam.roles[].trust_policy_json`, `s3.buckets[].policy`, `network.security_groups[].ingress_rules`, `identity_center.permission_sets[].managed_policy_arns` and `has_inline_policy`, `lambda.functions[].role_arn`, and `ec2.instances[].iam_instance_profile_arn` and `key_name` were at the internal level only. An audit run needs no new permission. It makes one more call for each IAM Identity Center permission set, `sso:GetInlinePolicyForPermissionSet`, which the audit policy already lists.

@@ -353,10 +353,21 @@ func (c *Collector) getRegions(ctx context.Context, client *aws.AWSClient) ([]st
 func (c *Collector) collectGlobalMetrics(steps *stepper, client *aws.AWSClient, accountID string, at at, posture *AccountPosture, level componentsdk.Level) {
 	iamCtx := steps.next("iam", "IAM users, roles, and password policy")
 	posture.IAM = *c.collectIAMMetrics(iamCtx, client, accountID, at, level)
+	policies := newIAMPolicies(iamCtx, client, c.policiesWarn(accountID))
+	listAccess := level.AtLeast(componentsdk.LevelAudit) && posture.IAM.report != nil
+	if listAccess {
+		names := make([]string, len(posture.IAM.Users))
+		for i, u := range posture.IAM.Users {
+			names[i] = u.UserName
+		}
+		policies.readAll(names)
+	}
 	if !c.config.SkipAccessPosture {
-		policies := newIAMPolicies(iamCtx, client, c.policiesWarn(accountID))
 		posture.admins = c.collectIAMAdmins(policies, posture.IAM.report)
 		posture.keys = collectKeyAccess(policies, posture.IAM.report)
+	}
+	if listAccess {
+		c.collectIAMUserAccess(policies, &posture.IAM, at.sub("iam"))
 	}
 	posture.S3 = *c.collectS3Metrics(steps.next("s3", "S3 buckets"), client, accountID, at, level)
 	posture.CloudFront = *c.collectCloudFrontMetrics(steps.next("cloudfront", "CloudFront distributions"), client, accountID, level)

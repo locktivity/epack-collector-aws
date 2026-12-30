@@ -426,8 +426,12 @@ func orgAccountsDeniedResponses() []collectortest.Response {
 	})
 }
 
+// kitIAMResponses answer the account's IAM reads. The one call for every IAM
+// user and group leaves out alice, carol and carol's group, so the clean run
+// also reads a user and a group on their own, as it reads every one when
+// that call fails, and the fault matrix reaches those calls.
 func kitIAMResponses(report string) []collectortest.Response {
-	return append([]collectortest.Response{
+	return withIAMAccess(append([]collectortest.Response{
 		queryResponse("aws.iam.ListAccountAliases", kitIAMURL, "<AccountAliases><member>northwind-prod</member></AccountAliases><IsTruncated>false</IsTruncated>"),
 		queryResponse("aws.iam.GenerateCredentialReport", kitIAMURL, "<State>COMPLETE</State><Description>Report generated</Description>"),
 		queryResponse("aws.iam.GetCredentialReport", kitIAMURL,
@@ -481,6 +485,7 @@ func kitIAMResponses(report string) []collectortest.Response {
 		userPolicyDocument("alice", "office-network", kitOfficeNetworkPolicy),
 		groupPolicyDocument("platform-admins", "password-policy-needs-mfa", kitPasswordPolicyMFAPolicy),
 		iamUser("alice", ""),
+		iamUser("bob", ""),
 		iamUser("carol", ""),
 		jsonResponse("aws.organizations.ListAccounts", "https://organizations.us-east-1.amazonaws.com/", map[string]any{
 			"Accounts": []any{
@@ -488,7 +493,7 @@ func kitIAMResponses(report string) []collectortest.Response {
 				map[string]any{"Id": "444455556666", "Arn": "arn:aws:organizations::111122223333:account/o-kit12345678/444455556666", "Name": "Northwind Deploy", "Email": "aws-deploy@northwind.example", "Status": "ACTIVE"},
 			},
 		}),
-	}, managedPolicyDocument(kitAdminPolicy, kitAdministratorDocument)...)
+	}, managedPolicyDocument(kitAdminPolicy, kitAdministratorDocument)...), "alice", "carol", "platform-admins")
 }
 
 // The AWS managed policies the kit's IAM users and groups have attached.
@@ -496,6 +501,16 @@ const (
 	kitAdminPolicy    = "arn:aws:iam::aws:policy/AdministratorAccess"
 	kitReadOnlyPolicy = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 )
+
+// kitBoundaryPolicy is the customer managed policy the kit's scenarios set as
+// a user's permissions boundary.
+const kitBoundaryPolicy = "arn:aws:iam::111122223333:policy/developer-boundary"
+
+// withPins is pins with more added.
+func withPins(pins, more map[string]any) map[string]any {
+	maps.Copy(pins, more)
+	return pins
+}
 
 // The documents of the kit's policies: AdministratorAccess as AWS writes it,
 // a deny of every request from outside the office's addresses, and a deny
@@ -550,6 +565,81 @@ func iamUser(user, boundary string) collectortest.Response {
 			"<CreateDate>2023-01-01T00:00:00Z</CreateDate>"+limit+"</User>")
 }
 
+const iamAccessOperation = "aws.iam.GetAccountAuthorizationDetails"
+
+// withIAMAccess adds to responses, or replaces in them, the one answer that
+// lists every IAM user and group, built from the answers for each user and
+// group on its own, without the users and groups named in leftOut. IAM leaves
+// out a user's inline policy list and its permissions boundary when it has
+// none.
+func withIAMAccess(responses []collectortest.Response, leftOut ...string) []collectortest.Response {
+	inner := func(body, element string) string {
+		_, rest, found := strings.Cut(body, "<"+element+">")
+		if !found {
+			return ""
+		}
+		text, _, _ := strings.Cut(rest, "</"+element+">")
+		return text
+	}
+	inline := func(body, element string) string {
+		names := strings.ReplaceAll(inner(body, "PolicyNames"), "<member>", "<member><PolicyName>")
+		return "<" + element + ">" + strings.ReplaceAll(names, "</member>", "</PolicyName><PolicyDocument>%7B%7D</PolicyDocument></member>") + "</" + element + ">"
+	}
+	users, groups := map[string]string{}, map[string]string{}
+	var out []collectortest.Response
+	for _, r := range responses {
+		if r.Operation == iamAccessOperation {
+			continue
+		}
+		out = append(out, r)
+		var request map[string]string
+		if !strings.HasPrefix(r.Operation, "aws.iam.") || r.RequestBody == "" || json.Unmarshal([]byte(r.RequestBody), &request) != nil {
+			continue
+		}
+		user, group := request["UserName"], request["GroupName"]
+		attached := "<AttachedManagedPolicies>" + inner(r.Body, "AttachedPolicies") + "</AttachedManagedPolicies>"
+		switch r.Operation {
+		case "aws.iam.ListAttachedUserPolicies":
+			users[user] += attached
+		case "aws.iam.ListUserPolicies":
+			if strings.Contains(r.Body, "<member>") {
+				users[user] += inline(r.Body, "UserPolicyList")
+			}
+		case "aws.iam.ListGroupsForUser":
+			users[user] += "<GroupList>"
+			for _, g := range strings.Split(r.Body, "<GroupName>")[1:] {
+				name, _, _ := strings.Cut(g, "<")
+				users[user] += "<member>" + name + "</member>"
+			}
+			users[user] += "</GroupList>"
+		case "aws.iam.GetUser":
+			users[user] += inner(r.Body, "User")
+		case "aws.iam.ListAttachedGroupPolicies":
+			groups[group] += attached
+		case "aws.iam.ListGroupPolicies":
+			groups[group] += "<GroupName>" + group + "</GroupName>" + inline(r.Body, "GroupPolicyList")
+		}
+	}
+	list := func(element string, items map[string]string) string {
+		var b strings.Builder
+		for _, name := range slices.Sorted(maps.Keys(items)) {
+			if !slices.Contains(leftOut, name) {
+				b.WriteString("<member>" + items[name] + "</member>")
+			}
+		}
+		return "<" + element + ">" + b.String() + "</" + element + ">"
+	}
+	return append(out, queryResponse(iamAccessOperation, kitIAMURL,
+		"<IsTruncated>false</IsTruncated>"+list("UserDetailList", users)+list("GroupDetailList", groups)+"<RoleDetailList/><Policies/>"))
+}
+
+// iamAccessDenied answers as responses do, for a role whose policy does not
+// allow the one call for every IAM user and group.
+func iamAccessDenied(responses []collectortest.Response) []collectortest.Response {
+	const action = "iam:GetAccountAuthorizationDetails"
+	return replaceResponses(responses, iamDenied(iamAccessOperation, action, "because no identity-based policy allows the "+action+" action"))
+}
+
 // replaceItems swaps in each replacement for the responses with the same
 // operation, URL, and request body, so one item's answer changes and the
 // others' stay.
@@ -564,7 +654,7 @@ func replaceItems(responses []collectortest.Response, replacements ...collectort
 		}
 		out[i] = r
 	}
-	return out
+	return withIAMAccess(out)
 }
 
 // policyMembers lists policy ARNs as IAM's AttachedPolicies members.
@@ -1540,7 +1630,7 @@ func inspectorFindingsDeniedResponses() []collectortest.Response {
 // user's attached policies can be listed.
 func adminPoliciesDeniedResponses() []collectortest.Response {
 	var out []collectortest.Response
-	for _, r := range kitResponses() {
+	for _, r := range iamAccessDenied(kitResponses()) {
 		if r.Operation == "aws.iam.ListAttachedUserPolicies" {
 			r = iamDenied(r.Operation, "iam:ListAttachedUserPolicies", "because no identity-based policy allows the iam:ListAttachedUserPolicies action")
 		}
@@ -1611,10 +1701,10 @@ func carolKeyResponses(arns []string, documents map[string]string, boundary stri
 // no-access group, whose inline policy denies every action, as the
 // sandbox's users are, besides platform-admins.
 func deniedCarolResponses() []collectortest.Response {
-	return append(replaceItems(kitResponses(), groupsForUser("carol", "platform-admins", "no-access")),
+	return withIAMAccess(append(replaceItems(kitResponses(), groupsForUser("carol", "platform-admins", "no-access")),
 		attachedGroupPolicies("no-access"),
 		inlineGroupPolicies("no-access", "deny-all"),
-		groupPolicyDocument("no-access", "deny-all", `{"Version":"2012-10-17","Statement":[{"Sid":"NoAccess","Effect":"Deny","Action":"*","Resource":"*"}]}`))
+		groupPolicyDocument("no-access", "deny-all", `{"Version":"2012-10-17","Statement":[{"Sid":"NoAccess","Effect":"Deny","Action":"*","Resource":"*"}]}`)))
 }
 
 // rootKeyResponses answer as the kit account, with an active access key on
@@ -1649,12 +1739,12 @@ func backupsOffResponses(cluster bool) []collectortest.Response {
 	return out
 }
 
-// adminPolicyPagesResponses answer as the kit account, with bob's attached
-// policies in two pages. AdministratorAccess is on the second page.
+// adminPolicyPagesResponses answer as the kit account, read one user at a
+// time, with bob's attached policies in two pages. AdministratorAccess is on the second page.
 func adminPolicyPagesResponses() []collectortest.Response {
 	first := strings.Replace(policyMembers([]string{kitReadOnlyPolicy}), "<IsTruncated>false</IsTruncated>", "<IsTruncated>true</IsTruncated><Marker>kit-policies-2</Marker>", 1)
 	return append([]collectortest.Response{
 		queryItemResponse("aws.iam.ListAttachedUserPolicies", kitIAMURL, map[string]string{"UserName": "bob", "Marker": "kit-policies-2"}, policyMembers([]string{kitAdminPolicy})),
 		queryItemResponse("aws.iam.ListAttachedUserPolicies", kitIAMURL, map[string]string{"UserName": "bob"}, first),
-	}, kitResponses()...)
+	}, iamAccessDenied(kitResponses())...)
 }

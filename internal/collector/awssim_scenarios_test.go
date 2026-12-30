@@ -48,18 +48,13 @@ var simNoDatabase = simulate.Same(simulate.Definition,
 // simUnrecorded lists the answers the sandbox's recording can't vouch
 // for, with why. Each body follows the service's API reference.
 var simUnrecorded = map[string]string{
-	"aws.iam.ListAttachedUserPolicies: unrecorded operation":                                                                    simPolicyReadsUnrecorded,
-	"aws.iam.ListUserPolicies: unrecorded operation":                                                                            simPolicyReadsUnrecorded,
-	"aws.iam.ListGroupsForUser: unrecorded operation":                                                                           simPolicyReadsUnrecorded,
-	"aws.iam.ListAttachedGroupPolicies: unrecorded operation":                                                                   simPolicyReadsUnrecorded,
-	"aws.iam.ListGroupPolicies: unrecorded operation":                                                                           simPolicyReadsUnrecorded,
-	"aws.iam.GetGroupPolicy: unrecorded operation":                                                                              simPolicyReadsUnrecorded,
-	"aws.iam.GetUser: unrecorded operation":                                                                                     simPolicyReadsUnrecorded,
-	"aws.iam.GetPolicy: unrecorded operation":                                                                                   simNoManagedPolicy,
-	"aws.iam.GetPolicyVersion: unrecorded operation":                                                                            simNoManagedPolicy,
-	"aws.iam.GetUserPolicy: unrecorded operation":                                                                               simNoUserPolicy,
-	"aws.iam.ListSAMLProviders ListSAMLProvidersResponse.ListSAMLProvidersResult[].SAMLProviderList[]: type":                    "the sandbox account trusts no SAML provider, so IAM lists none",
-	"aws.iam.ListSAMLProviders ListSAMLProvidersResponse.ListSAMLProvidersResult[].SAMLProviderList[].member: unrecorded field": "the sandbox account trusts no SAML provider, so IAM lists none",
+	"aws.iam.GetAccountAuthorizationDetails: unrecorded operation":                                                                              simPolicyReadsUnrecorded,
+	"aws.iam.GetGroupPolicy: unrecorded operation":                                                                                              simPolicyReadsUnrecorded,
+	"aws.iam.GetPolicy: unrecorded operation":                                                                                                   simNoManagedPolicy,
+	"aws.iam.GetPolicyVersion: unrecorded operation":                                                                                            simNoManagedPolicy,
+	"aws.iam.GetUserPolicy: unrecorded operation":                                                                                               simNoUserPolicy,
+	"aws.iam.ListSAMLProviders ListSAMLProvidersResponse.ListSAMLProvidersResult[].SAMLProviderList[]: type":                                    "the sandbox account trusts no SAML provider, so IAM lists none",
+	"aws.iam.ListSAMLProviders ListSAMLProvidersResponse.ListSAMLProvidersResult[].SAMLProviderList[].member: unrecorded field":                 "the sandbox account trusts no SAML provider, so IAM lists none",
 	"aws.ec2.DescribeSecurityGroups DescribeSecurityGroupsResponse.securityGroupInfo[].item[].ipPermissions[].item[].fromPort: missing field":   "the sandbox has no rule for all traffic, which EC2 lists with no ports",
 	"aws.ec2.DescribeSecurityGroups DescribeSecurityGroupsResponse.securityGroupInfo[].item[].ipPermissions[].item[].toPort: missing field":     "the sandbox has no rule for all traffic, which EC2 lists with no ports",
 	"aws.s3.GetBucketLocation LocationConstraint.#text: unrecorded field":                                                                       "every sandbox bucket is in us-east-1, whose location S3 answers empty",
@@ -71,7 +66,7 @@ var simUnrecorded = map[string]string{
 
 // Why the IAM policy reads are unrecorded.
 const (
-	simPolicyReadsUnrecorded = "the recording predates the reads of the policies of the IAM users with access keys, and the sandbox's IAM users have no console password, so the collector never checked them for administrator access"
+	simPolicyReadsUnrecorded = "the recording predates the reads of the IAM users' groups and policies"
 	simNoManagedPolicy       = "no sandbox IAM user or group has a managed policy attached, so the collector never reads one's default version"
 	simNoUserPolicy          = "no sandbox IAM user has an inline policy of its own, only its group's"
 )

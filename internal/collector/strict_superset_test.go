@@ -19,6 +19,7 @@ import (
 // table-driven tests will fail loudly if you do one without the other.
 var auditGatedJSONPaths = []string{
 	"iam.users",
+	"iam.groups",
 	"iam.roles",
 	"s3.buckets",
 	"rds.instances",

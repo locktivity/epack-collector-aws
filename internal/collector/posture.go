@@ -230,8 +230,9 @@ type IAMMetrics struct {
 	OrganizationAccountsErrorCode string `json:"organization_accounts_error_code,omitempty"`
 
 	// Audit: present (possibly []) when collected at audit+; absent when not collected.
-	Users []IAMUser `json:"users,omitzero"`
-	Roles []IAMRole `json:"roles,omitzero"`
+	Users  []IAMUser  `json:"users,omitzero"`
+	Groups []IAMGroup `json:"groups,omitzero"`
+	Roles  []IAMRole  `json:"roles,omitzero"`
 
 	// Internal: present (with possibly-empty Users) when collected at internal;
 	// absent when not collected.
@@ -291,6 +292,29 @@ type IAMUser struct {
 	MFAActive        bool   `json:"mfa_active"`
 	HasConsoleAccess bool   `json:"has_console_access"`
 	HasAccessKeys    bool   `json:"has_access_keys"`
+
+	// Groups are the names of the groups the user belongs to, whose own
+	// policies are in the group rows.
+	Groups []string `json:"groups"`
+	IAMPolicies
+
+	// PermissionsBoundaryARN is the policy that limits what the user's
+	// policies allow, absent when it has none.
+	PermissionsBoundaryARN string `json:"permissions_boundary_arn,omitempty"`
+}
+
+// IAMGroup is an audit-level row for an IAM group that a user belongs to.
+type IAMGroup struct {
+	GroupName string `json:"group_name"`
+	IAMPolicies
+}
+
+// IAMPolicies are the policies of an IAM user or group: the ARNs of the
+// managed policies attached to it and the names of its inline policies.
+// Each is empty when it has none.
+type IAMPolicies struct {
+	AttachedPolicyARNs []string `json:"attached_policy_arns"`
+	InlinePolicyNames  []string `json:"inline_policy_names"`
 }
 
 // IAMRole is a per-role audit-level inventory row.

@@ -181,16 +181,11 @@ var simDriven = map[string]bool{
 	"aws.iam.GetAccountSummary":              true,
 	"aws.iam.ListMFADevices":                 true,
 	"aws.iam.ListSAMLProviders":              true,
-	"aws.iam.ListAttachedUserPolicies":       true,
-	"aws.iam.ListUserPolicies":               true,
-	"aws.iam.ListGroupsForUser":              true,
-	"aws.iam.ListAttachedGroupPolicies":      true,
-	"aws.iam.ListGroupPolicies":              true,
+	"aws.iam.GetAccountAuthorizationDetails": true,
 	"aws.iam.GetPolicy":                      true,
 	"aws.iam.GetPolicyVersion":               true,
 	"aws.iam.GetUserPolicy":                  true,
 	"aws.iam.GetGroupPolicy":                 true,
-	"aws.iam.GetUser":                        true,
 	"aws.identitystore.ListUsers":            true,
 	"aws.identitystore.ListGroups":           true,
 	"aws.identitystore.ListGroupMemberships": true,
@@ -743,28 +738,22 @@ func (s *awsSim) hasActiveKey(a roster.Account) bool {
 	return slices.ContainsFunc(s.keysOf(a.Key), func(m roster.MachineCredential) bool { return m.Active })
 }
 
-// policies answers the policy reads of the IAM users with a password, whom
-// the collector checks for administrator access, and of those with an
-// active access key, whose policies' documents it reads for what the key
-// can do, with the user itself for its permissions boundary. A user's or
-// group's cloud roles are its attached managed policies, and its
-// inline_policies extra names its inline policies. The groups are those that
-// hold IAM users. A user's permissions_boundary extra names the customer
-// managed policy that is its permissions boundary.
+// policies answers the one call that lists every IAM user and group with its
+// policies, and the reads of what those policies allow for the users with an
+// active access key. A user's or group's cloud roles are its attached
+// managed policies, and its inline_policies extra names its inline policies.
+// The groups are those that hold IAM users. A user's permissions_boundary
+// extra names the customer managed policy that is its permissions boundary.
 func (s *awsSim) policies(users []roster.Account) {
-	attached := func(op, field, name string, arns []string) {
-		var items []any
-		for _, arn := range arns {
-			items = append(items, map[string]any{"PolicyName": arn[strings.LastIndex(arn, "/")+1:], "PolicyArn": arn})
-		}
-		r, body := simQuery(op, simIAMURL, simIAMNamespace, map[string]any{field: name},
-			map[string]any{"IsTruncated": "false", "AttachedPolicies": simList("member", items)})
-		s.add(r, body)
+	attached := func(arns []string) any {
+		return simList("member", simulate.Each(arns, func(arn string) any {
+			return map[string]any{"PolicyName": arn[strings.LastIndex(arn, "/")+1:], "PolicyArn": arn}
+		}))
 	}
-	inline := func(op, field, name string, names []string) {
-		r, body := simQuery(op, simIAMURL, simIAMNamespace, map[string]any{field: name},
-			map[string]any{"IsTruncated": "false", "PolicyNames": simList("member", simulate.Each(names, func(n string) any { return n }))})
-		s.add(r, body)
+	inline := func(documents map[string]string) any {
+		return simList("member", simulate.Each(slices.Sorted(maps.Keys(documents)), func(name string) any {
+			return map[string]any{"PolicyName": name, "PolicyDocument": url.QueryEscape(documents[name])}
+		}))
 	}
 	documents := map[string]bool{}
 	managed := func(arn string) {
@@ -790,11 +779,8 @@ func (s *awsSim) policies(users []roster.Account) {
 		s.add(r, body)
 	}
 	groups := s.iamGroups()
-	checked := func(a roster.Account) bool { return s.hasPassword(a) || s.hasActiveKey(a) }
+	var userItems, groupItems []any
 	for _, a := range users {
-		if !checked(a) {
-			continue
-		}
 		var mine []roster.Group
 		for _, g := range groups {
 			if slices.Contains(g.Members, a.Key) {
@@ -802,30 +788,13 @@ func (s *awsSim) policies(users []roster.Account) {
 			}
 		}
 		own := s.userPolicies(a, mine)
-		names := slices.Sorted(maps.Keys(own.inline))
-		attached("aws.iam.ListAttachedUserPolicies", "UserName", a.Key, own.attached)
-		inline("aws.iam.ListUserPolicies", "UserName", a.Key, names)
-		var items []any
-		for _, g := range mine {
-			items = append(items, map[string]any{
-				"Path": "/", "GroupName": g.Key, "GroupId": "AGPA" + simulate.Base62("", 17, "group", g.Key),
-				"Arn": "arn:aws:iam::" + s.account.ID + ":group/" + g.Key, "CreateDate": s.days(400),
-			})
-		}
-		r, body := simQuery("aws.iam.ListGroupsForUser", simIAMURL, simIAMNamespace, map[string]any{"UserName": a.Key},
-			map[string]any{"IsTruncated": "false", "Groups": simList("member", items)})
-		s.add(r, body)
-		if !s.hasActiveKey(a) {
-			continue
-		}
-		for _, arn := range own.attached {
-			managed(arn)
-		}
-		for _, name := range names {
-			document("aws.iam.GetUserPolicy", "UserName", a.Key, name, own.inline[name])
-		}
 		user := map[string]any{
 			"Path": "/", "UserName": a.Key, "UserId": "AIDA" + simulate.Base62("", 17, "user", a.Key), "Arn": s.userARN(a.Key), "CreateDate": s.days(400),
+			"GroupList":               simList("member", simulate.Each(mine, func(g roster.Group) any { return g.Key })),
+			"AttachedManagedPolicies": attached(own.attached),
+		}
+		if len(own.inline) > 0 {
+			user["UserPolicyList"] = inline(own.inline)
 		}
 		var boundary string
 		simulate.Extra(a.Extra, "permissions_boundary", &boundary)
@@ -834,11 +803,19 @@ func (s *awsSim) policies(users []roster.Account) {
 				"PermissionsBoundaryType": "Policy", "PermissionsBoundaryArn": "arn:aws:iam::" + s.account.ID + ":policy/" + boundary,
 			}
 		}
-		r, body = simQuery("aws.iam.GetUser", simIAMURL, simIAMNamespace, map[string]any{"UserName": a.Key}, map[string]any{"User": user})
-		s.add(r, body)
+		userItems = append(userItems, user)
+		if !s.hasActiveKey(a) {
+			continue
+		}
+		for _, arn := range own.attached {
+			managed(arn)
+		}
+		for _, name := range slices.Sorted(maps.Keys(own.inline)) {
+			document("aws.iam.GetUserPolicy", "UserName", a.Key, name, own.inline[name])
+		}
 	}
 	for _, g := range groups {
-		members := slices.DeleteFunc(slices.Clone(users), func(a roster.Account) bool { return !checked(a) || !slices.Contains(g.Members, a.Key) })
+		members := slices.DeleteFunc(slices.Clone(users), func(a roster.Account) bool { return !slices.Contains(g.Members, a.Key) })
 		if len(members) == 0 {
 			continue
 		}
@@ -847,8 +824,15 @@ func (s *awsSim) policies(users []roster.Account) {
 			arns = append(arns, s.simPolicyARN(role, g.Extra))
 		}
 		simulate.Extra(g.Extra, "inline_policies", &names)
-		attached("aws.iam.ListAttachedGroupPolicies", "GroupName", g.Key, arns)
-		inline("aws.iam.ListGroupPolicies", "GroupName", g.Key, names)
+		inlined := map[string]string{}
+		for _, name := range names {
+			inlined[name] = simPolicyDocument(name)
+		}
+		groupItems = append(groupItems, map[string]any{
+			"Path": "/", "GroupName": g.Key, "GroupId": "AGPA" + simulate.Base62("", 17, "group", g.Key),
+			"Arn": "arn:aws:iam::" + s.account.ID + ":group/" + g.Key, "CreateDate": s.days(400),
+			"AttachedManagedPolicies": attached(arns), "GroupPolicyList": inline(inlined),
+		})
 		if !slices.ContainsFunc(members, s.hasActiveKey) {
 			continue
 		}
@@ -856,9 +840,13 @@ func (s *awsSim) policies(users []roster.Account) {
 			managed(arn)
 		}
 		for _, name := range names {
-			document("aws.iam.GetGroupPolicy", "GroupName", g.Key, name, simPolicyDocument(name))
+			document("aws.iam.GetGroupPolicy", "GroupName", g.Key, name, inlined[name])
 		}
 	}
+	r, body := simQuery("aws.iam.GetAccountAuthorizationDetails", simIAMURL, simIAMNamespace, nil, map[string]any{
+		"IsTruncated": "false", "UserDetailList": simList("member", userItems), "GroupDetailList": simList("member", groupItems),
+	})
+	s.add(r, body)
 }
 
 // signInPaths answers the SAML providers the account trusts and the roles

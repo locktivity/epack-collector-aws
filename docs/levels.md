@@ -81,7 +81,10 @@ quote AWS's message, and name the resource.
   counts from the audit level.
 - **audit**: `root_organization_id`, the organization the centralized root
   access features were read from. `users[]` (per-user MFA + access-key +
-  console flags),
+  console flags, the names of the groups the user belongs to, the user's own
+  policies: the ARNs of the attached managed policies and the names of the
+  inline ones, and the ARN of the policy that is its permissions boundary), `groups[]` (the same two policy lists for each group that
+  has a member),
   `roles[]` (per-role ARN, external-trust flag, wildcard-principal flag,
   the foreign principal account IDs, a best-effort
   `external_trust_in_org` determination backed by the
@@ -315,9 +318,10 @@ by `creation_date` DESC; GuardDuty findings by severity DESC).
 Some risks worth flagging when running at `audit` or `internal`:
 
 - **Packs at these levels contain identifying data.** From `audit` they hold
-  user lists, group rosters, role and bucket policies, and security group
-  rules. `internal` adds user activity, secret descriptions, and tags. Treat
-  the resulting artifacts as you would treat any cloud-inventory export.
+  user lists, group rosters, the names of the policies each IAM user has,
+  role and bucket policies, and security group rules. `internal` adds user
+  activity, secret descriptions, and tags. Treat the resulting artifacts as
+  you would treat any cloud-inventory export.
 - **Downgrades leave stale data.** If you collect at `internal` Monday and
   switch to `trust` Tuesday, Monday's artifact still contains internal
   data. There is no automatic purge of historical packs.

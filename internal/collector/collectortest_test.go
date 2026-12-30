@@ -30,6 +30,7 @@ var kitOperations = []string{
 	"aws.iam.ListMFADevices",
 	"aws.iam.ListRoles",
 	"aws.iam.ListSAMLProviders",
+	"aws.iam.GetAccountAuthorizationDetails",
 	"aws.iam.ListAttachedUserPolicies",
 	"aws.iam.ListUserPolicies",
 	"aws.iam.ListGroupsForUser",
@@ -306,6 +307,7 @@ func kitSuite() collectortest.Suite {
 					"/accounts/0/rds/database_count":                                                          0,
 					"/accounts/0/rds/encrypted_at_rest":                                                       nil,
 					"/accounts/0/iam/users":                                                                   []any{},
+					"/accounts/0/iam/groups":                                                                  []any{},
 					"/accounts/0/lambda/functions":                                                            []any{},
 					"/accounts/0/s3/buckets":                                                                  []any{},
 					"/accounts/0/account_security/security_hub/integration_count":                             collectortest.Absent,
@@ -818,6 +820,27 @@ func kitSuite() collectortest.Suite {
 				}},
 			},
 			{
+				// The one call lists every user and group, so none is read on
+				// its own. carol has a permissions boundary.
+				Name: "IAM users and groups in one call",
+				Responses: replaceResponses(replaceItems(kitResponses(), iamUser("carol", kitBoundaryPolicy)),
+					iamDenied("aws.iam.ListAttachedUserPolicies", "iam:ListAttachedUserPolicies", "because no identity-based policy allows it"),
+					iamDenied("aws.iam.ListAttachedGroupPolicies", "iam:ListAttachedGroupPolicies", "because no identity-based policy allows it"),
+					iamDenied("aws.iam.GetUser", "iam:GetUser", "because no identity-based policy allows it")),
+				Expect: map[string]map[string]any{awsPath: withPins(kitUserAccessPins(), map[string]any{
+					"/accounts/0/iam/users/2/permissions_boundary_arn": kitBoundaryPolicy,
+				})},
+			},
+			{
+				// The collector's policy does not allow the one call, so every
+				// user and group is read on its own and nothing is left out.
+				Name:      "IAM users and groups read one at a time",
+				Responses: iamAccessDenied(replaceItems(kitResponses(), iamUser("carol", kitBoundaryPolicy))),
+				Expect: map[string]map[string]any{awsPath: withPins(kitUserAccessPins(), map[string]any{
+					"/accounts/0/iam/users/2/permissions_boundary_arn": kitBoundaryPolicy,
+				})},
+			},
+			{
 				// PowerUserAccess on bob's developers group can change or
 				// delete any resource, so bob is an admin too.
 				Name: "PowerUserAccess through a group",
@@ -930,7 +953,7 @@ func kitSuite() collectortest.Suite {
 				// AdministratorAccess allows, and it is not evaluated, so
 				// both values are left out. alice's key still counts.
 				Name:      "access key of a user with a permissions boundary",
-				Responses: carolKeyResponses([]string{kitAdminPolicy}, nil, "arn:aws:iam::111122223333:policy/developer-boundary"),
+				Responses: carolKeyResponses([]string{kitAdminPolicy}, nil, kitBoundaryPolicy),
 				Expect: map[string]map[string]any{accessPosturePath: {
 					"/credentials/credential_count":                       2,
 					"/credentials/unrestricted_credential_count":          collectortest.Absent,
@@ -1236,7 +1259,7 @@ func kitSuite() collectortest.Suite {
 					"/accounts/0/s3/buckets/1/public_access_blocked":     true,
 				}},
 			},
-		}, emptyListSemantics()...),
+		}, append(emptyListSemantics(), iamAccessSemantics()...)...),
 		Waivers:       kitWaivers(),
 		Omissions:     kitOmissions(),
 		Populations:   kitPopulations(),
@@ -1313,6 +1336,43 @@ func emptyListSemantics() []collectortest.Semantic {
 		})
 	}
 	return out
+}
+
+// iamAccessSemantics declares each failure of the one call for every IAM user
+// and group an answer, since the collector then reads each on its own and
+// leaves nothing out.
+func iamAccessSemantics() []collectortest.Semantic {
+	var out []collectortest.Semantic
+	for _, fault := range []string{"401", "403", "404", "429", "500", "timeout", "reset", "truncated", "malformed", "empty-object", "400-throttled-query"} {
+		out = append(out, collectortest.Semantic{
+			Operation: iamAccessOperation, Fault: fault,
+			Meaning: "the collector reads each IAM user and group on its own instead",
+			Expect:  map[string]map[string]any{awsPath: kitUserAccessPins(), accessPosturePath: {"/admins/local_admin_count": 1, "/credentials/unrestricted_credential_count": 1}},
+		})
+	}
+	return out
+}
+
+// kitUserAccessPins are the groups and policies of the kit account's IAM
+// users, whichever calls read them.
+func kitUserAccessPins() map[string]any {
+	return map[string]any{
+		"/accounts/0/iam/users/0/user_name":                "alice",
+		"/accounts/0/iam/users/0/groups":                   []any{},
+		"/accounts/0/iam/users/0/attached_policy_arns":     []any{kitAdminPolicy},
+		"/accounts/0/iam/users/0/inline_policy_names":      []any{"office-network"},
+		"/accounts/0/iam/users/0/permissions_boundary_arn": collectortest.Absent,
+		"/accounts/0/iam/users/1/groups":                   []any{"developers"},
+		"/accounts/0/iam/users/1/attached_policy_arns":     []any{},
+		"/accounts/0/iam/users/1/inline_policy_names":      []any{},
+		"/accounts/0/iam/users/2/groups":                   []any{"platform-admins"},
+		"/accounts/0/iam/groups/0/group_name":              "developers",
+		"/accounts/0/iam/groups/0/attached_policy_arns":    []any{kitReadOnlyPolicy},
+		"/accounts/0/iam/groups/1/group_name":              "platform-admins",
+		"/accounts/0/iam/groups/1/attached_policy_arns":    []any{kitAdminPolicy},
+		"/accounts/0/iam/groups/1/inline_policy_names":     []any{"password-policy-needs-mfa"},
+		"/accounts/0/iam/groups/2":                         collectortest.Absent,
+	}
 }
 
 // awsFaults are AWS's own forms of failure: throttling sent as a 400 in the
@@ -1502,21 +1562,22 @@ func kitRecordings(t *testing.T, names ...string) []collectortest.Scenario {
 
 // kitUnrecorded answers, by recording, the calls a collector change made
 // after the recording was. The aws sandbox's recording predates the reads of
-// the policies of the IAM users with access keys, so these answer them as
-// terraform/iam.tf in epack-collector-sandboxes sets them: users 1 and 2
-// hold the keys, attach no policy and have no inline one, and belong to the
-// no-access group, whose inline deny-all policy denies every action. Neither
-// has a permissions boundary. The sandbox's next recording holds them,
-// once bootstrap/aws/collector_policy.tf grants the reads.
+// the IAM users' groups and policies, so these answer them as
+// terraform/iam.tf in epack-collector-sandboxes sets them: the four users
+// attach no policy, have no inline one, and belong to the no-access group,
+// whose inline deny-all policy denies every action. Users 1 and 2 hold the
+// access keys, and no user has a permissions boundary. The sandbox's next
+// recording holds them, once bootstrap/aws/collector_policy.tf grants the
+// reads.
 var kitUnrecorded = map[string][]collectortest.Response{
 	"aws": func() []collectortest.Response {
 		const group = "epack-sandbox-no-access"
 		var out []collectortest.Response
-		for _, user := range []string{"epack-sandbox-1-mfa-new-key", "epack-sandbox-2-no-mfa-old-key"} {
+		for _, user := range []string{"epack-sandbox-1-mfa-new-key", "epack-sandbox-2-no-mfa-old-key", "epack-sandbox-3-mfa-no-key", "epack-sandbox-4-no-mfa-no-key"} {
 			out = append(out, attachedUserPolicies(user), inlineUserPolicies(user), groupsForUser(user, group), iamUser(user, ""))
 		}
-		return append(out, attachedGroupPolicies(group), inlineGroupPolicies(group, "deny-all"), groupPolicyDocument(group, "deny-all",
-			`{"Version":"2012-10-17","Statement":[{"Sid":"SandboxUsersCannotActOnAnything","Effect":"Deny","Action":"*","Resource":"*"}]}`))
+		return withIAMAccess(append(out, attachedGroupPolicies(group), inlineGroupPolicies(group, "deny-all"), groupPolicyDocument(group, "deny-all",
+			`{"Version":"2012-10-17","Statement":[{"Sid":"SandboxUsersCannotActOnAnything","Effect":"Deny","Action":"*","Resource":"*"}]}`)))
 	}(),
 }
 

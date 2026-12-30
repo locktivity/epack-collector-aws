@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -453,10 +454,20 @@ func TestSSOConfiguredOf(t *testing.T) {
 	}
 }
 
+// policyListings are the calls that read an IAM user's groups and
+// permissions boundary and the policies of each, and policyDocumentReads
+// those that read what the policies allow.
+var (
+	policyListings = []string{"aws.iam.ListAttachedUserPolicies", "aws.iam.ListUserPolicies", "aws.iam.ListGroupsForUser",
+		"aws.iam.ListAttachedGroupPolicies", "aws.iam.ListGroupPolicies", "aws.iam.GetUser", iamAccessOperation}
+	policyDocumentReads = []string{"aws.iam.GetPolicy", "aws.iam.GetPolicyVersion", "aws.iam.GetUserPolicy", "aws.iam.GetGroupPolicy"}
+)
+
 // A collect list that leaves out the access-posture and vuln-scanning files
 // skips the calls only they need, and records each file as not shared. The
 // deprecated cloud-posture blocks that moved to them are left out too, each
-// with a not_shared gap. The detailed file still reads Inspector's status.
+// with a not_shared gap. The detailed file still reads Inspector's status,
+// and from the audit level the groups and policies its user rows list.
 func TestCollectLeavesOutAccessAndVulnScanning(t *testing.T) {
 	isolateAWSEnvironment(t)
 	config := kitConfig()
@@ -469,8 +480,14 @@ func TestCollectLeavesOutAccessAndVulnScanning(t *testing.T) {
 		if op.Name == "aws.inspector2.BatchGetAccountStatus" {
 			continue
 		}
-		if strings.HasPrefix(op.Name, "aws.inspector2.") || strings.HasPrefix(op.Name, "aws.iam.ListAttached") || op.Name == "aws.iam.ListGroupsForUser" {
+		if strings.HasPrefix(op.Name, "aws.inspector2.") || slices.Contains(policyDocumentReads, op.Name) {
 			t.Errorf("%s was called %d times, want none", op.Name, op.Calls)
+		}
+	}
+	config["level"] = "trust"
+	for _, op := range runKit(t, config, kitSecrets(), kitResponses()).Operations {
+		if slices.Contains(policyListings, op.Name) || slices.Contains(policyDocumentReads, op.Name) {
+			t.Errorf("%s was called %d times at trust, want none", op.Name, op.Calls)
 		}
 	}
 	for _, a := range res.Artifacts {

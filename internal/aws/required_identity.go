@@ -6,6 +6,22 @@ package aws
 var requiredIdentity = map[string][]string{
 	"aws.accessanalyzer.ListAnalyzers": {"/analyzers", "/analyzers/*/status"},
 	"aws.accessanalyzer.ListFindings":  {"/findings", "/findings/*/status"},
+	"aws.iam.GetAccountAuthorizationDetails": {
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList/member/UserName",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList/member/GroupList",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList/member/AttachedManagedPolicies",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList/member/AttachedManagedPolicies/member/PolicyArn",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList/member/UserPolicyList/member/PolicyName",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/UserDetailList/member/PermissionsBoundary/PermissionsBoundaryArn",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/GroupDetailList",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/GroupDetailList/member/GroupName",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/GroupDetailList/member/AttachedManagedPolicies",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/GroupDetailList/member/AttachedManagedPolicies/member/PolicyArn",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/GroupDetailList/member/GroupPolicyList",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/GroupDetailList/member/GroupPolicyList/member/PolicyName",
+		"/GetAccountAuthorizationDetailsResponse/GetAccountAuthorizationDetailsResult/IsTruncated",
+	},
 	"aws.iam.GetAccountPasswordPolicy": {
 		"/GetAccountPasswordPolicyResponse/GetAccountPasswordPolicyResult/PasswordPolicy/AllowUsersToChangePassword",
 		"/GetAccountPasswordPolicyResponse/GetAccountPasswordPolicyResult/PasswordPolicy/ExpirePasswords",

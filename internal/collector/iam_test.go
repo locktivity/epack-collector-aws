@@ -1023,7 +1023,7 @@ func TestCollectIAMMetrics_ReportFailureAtAudit(t *testing.T) {
 	if metrics.Users != nil {
 		t.Errorf("Users = %v, want nil when the credential report was not collected", metrics.Users)
 	}
-	requireGap(t, c, "/accounts/0/iam/users")
+	requireGap(t, c, "/accounts/0/iam/users", "/accounts/0/iam/groups")
 	if metrics.Roles == nil {
 		t.Error("Roles = nil, want role inventory collected independently of the report")
 	}

@@ -3,6 +3,7 @@ package collector
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -71,11 +72,29 @@ type fakeAdminPolicies struct {
 	userInline     map[string][]string
 	groupInline    map[string][]string
 	userErr        map[string]error
+	groupsOfErr    map[string]error
 	groupErr       map[string]error
-	groupReads     map[string]int
+	boundary       map[string]string
+	boundaryErr    map[string]error
+
+	// access is the answer to the one call for every user and group, which
+	// is denied when it is nil.
+	access *aws.IAMAccess
+
+	mu         sync.Mutex
+	groupReads map[string]int
+	userReads  map[string]int
+}
+
+func (f *fakeAdminPolicies) ListIAMAccess(context.Context) (*aws.IAMAccess, error) {
+	if f.access == nil {
+		return nil, errors.New("AccessDenied")
+	}
+	return f.access, nil
 }
 
 func (f *fakeAdminPolicies) ListAttachedUserPolicyARNs(_ context.Context, user string) ([]string, error) {
+	f.count(&f.userReads, user)
 	return f.user[user], f.userErr[user]
 }
 
@@ -88,15 +107,21 @@ func (f *fakeAdminPolicies) ListGroupPolicyNames(_ context.Context, group string
 }
 
 func (f *fakeAdminPolicies) ListGroupsForUser(_ context.Context, user string) ([]string, error) {
-	return f.groupsOf[user], nil
+	return f.groupsOf[user], f.groupsOfErr[user]
 }
 
 func (f *fakeAdminPolicies) ListAttachedGroupPolicyARNs(_ context.Context, group string) ([]string, error) {
-	if f.groupReads == nil {
-		f.groupReads = map[string]int{}
-	}
-	f.groupReads[group]++
+	f.count(&f.groupReads, group)
 	return f.group[group], f.groupErr[group]
+}
+
+func (f *fakeAdminPolicies) count(reads *map[string]int, name string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if *reads == nil {
+		*reads = map[string]int{}
+	}
+	(*reads)[name]++
 }
 
 func (f *fakeAdminPolicies) GetPolicyDocument(context.Context, string) (string, error) {
@@ -111,8 +136,8 @@ func (f *fakeAdminPolicies) GetGroupPolicyDocument(context.Context, string, stri
 	return "", errors.New("the admin check reads no policy document")
 }
 
-func (f *fakeAdminPolicies) GetUserPermissionsBoundary(context.Context, string) (string, error) {
-	return "", errors.New("the admin check reads no permissions boundary")
+func (f *fakeAdminPolicies) GetUserPermissionsBoundary(_ context.Context, user string) (string, error) {
+	return f.boundary[user], f.boundaryErr[user]
 }
 
 // adminsFrom runs the admin check over report with client's answers.

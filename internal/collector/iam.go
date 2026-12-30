@@ -48,8 +48,9 @@ const (
 //
 // At trust, only aggregates and root-account flags are populated.
 // At audit, per-user and per-role inventory rows are populated from the same
-// credential report (no extra API calls for users) plus ListRoles for the role
-// inventory. Every level lists the roles and the organization's accounts for
+// credential report plus ListRoles for the role inventory, and
+// collectIAMUserAccess adds each user's groups, policies and permissions
+// boundary. Every level lists the roles and the organization's accounts for
 // the access-posture artifact's connected apps, unless the run leaves that
 // artifact out.
 //
@@ -69,7 +70,7 @@ func (c *Collector) collectIAMMetrics(ctx context.Context, client iamClient, acc
 			iamAt.p("access_keys_rotated"), iamAt.p("access_keys_rotated_user_count"),
 			iamAt.p("console_user_count"), iamAt.p("console_mfa_user_count"), iamAt.p("console_mfa_enabled"))
 		if level.AtLeast(componentsdk.LevelAudit) {
-			c.gaps.leaveOut(reportErr, iamAt.p("users"))
+			c.gaps.leaveOut(reportErr, iamAt.p("users"), iamAt.p("groups"))
 		}
 		if level.AtLeast(componentsdk.LevelInternal) {
 			c.gaps.leaveOut(reportErr, iamAt.p("credential_report"))
@@ -357,8 +358,9 @@ func normalizeNA(s string) string {
 
 // iamUsersFromReport projects the credential report onto audit-level per-user
 // rows. The report is already fetched for the trust-level aggregates; no extra
-// API calls are needed. The root account is excluded; its state is captured in
-// the trust-level Root* fields.
+// API calls are needed. collectIAMUserAccess adds the groups and policies. The
+// root account is excluded; its state is captured in the trust-level Root*
+// fields.
 func (c *Collector) iamUsersFromReport(report *aws.CredentialReport) []IAMUser {
 	users := make([]IAMUser, 0, len(report.Users))
 	for _, u := range report.Users {

@@ -791,3 +791,33 @@ type LambdaFunction struct {
 	// be read. The response then has no variable names.
 	EnvironmentErr error
 }
+
+// IAMAccess is what gives an account's IAM users their access: every user
+// and every group.
+type IAMAccess struct {
+	Users  []IAMUserAccess
+	Groups []IAMGroupAccess
+}
+
+// IAMUserAccess is an IAM user's own policies, the names of the groups it
+// belongs to, and the ARN of the policy that is its permissions boundary,
+// "" for none.
+type IAMUserAccess struct {
+	UserName               string
+	Groups                 []string
+	PermissionsBoundaryARN string
+	IAMPolicySet
+}
+
+// IAMGroupAccess is an IAM group's policies.
+type IAMGroupAccess struct {
+	GroupName string
+	IAMPolicySet
+}
+
+// IAMPolicySet is the ARNs of the managed policies attached to an IAM user
+// or group, and the names of its inline policies.
+type IAMPolicySet struct {
+	AttachedPolicyARNs []string
+	InlinePolicyNames  []string
+}

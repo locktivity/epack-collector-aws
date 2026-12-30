@@ -8,9 +8,54 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
+	"github.com/aws/aws-sdk-go-v2/service/iam/types"
 	"github.com/aws/smithy-go/middleware"
 	"github.com/locktivity/epack/componentsdk"
 )
+
+// iamAccessPageSize is the most users and groups IAM returns in one page.
+const iamAccessPageSize = 1000
+
+// ListIAMAccess returns every IAM user and group in the account with its
+// policies, each user's groups and each user's permissions boundary, every
+// page of them. IAM leaves out the inline policy list of a user with none,
+// and the permissions boundary of a user with none
+// (https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html).
+func (c *AWSClient) ListIAMAccess(ctx context.Context) (*IAMAccess, error) {
+	paginator := iam.NewGetAccountAuthorizationDetailsPaginator(iam.NewFromConfig(c.cfg), &iam.GetAccountAuthorizationDetailsInput{
+		Filter:   []types.EntityType{types.EntityTypeUser, types.EntityTypeGroup},
+		MaxItems: aws.Int32(iamAccessPageSize),
+	})
+	access := &IAMAccess{}
+	for paginator.HasMorePages() {
+		page, err := paginator.NextPage(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("listing the account's IAM users and groups: %w", err)
+		}
+		for _, u := range page.UserDetailList {
+			user := IAMUserAccess{UserName: aws.ToString(u.UserName), Groups: u.GroupList, IAMPolicySet: iamPolicySet(u.AttachedManagedPolicies, u.UserPolicyList)}
+			if u.PermissionsBoundary != nil {
+				user.PermissionsBoundaryARN = aws.ToString(u.PermissionsBoundary.PermissionsBoundaryArn)
+			}
+			access.Users = append(access.Users, user)
+		}
+		for _, g := range page.GroupDetailList {
+			access.Groups = append(access.Groups, IAMGroupAccess{GroupName: aws.ToString(g.GroupName), IAMPolicySet: iamPolicySet(g.AttachedManagedPolicies, g.GroupPolicyList)})
+		}
+	}
+	return access, nil
+}
+
+func iamPolicySet(attached []types.AttachedPolicy, inline []types.PolicyDetail) IAMPolicySet {
+	var set IAMPolicySet
+	for _, p := range attached {
+		set.AttachedPolicyARNs = append(set.AttachedPolicyARNs, aws.ToString(p.PolicyArn))
+	}
+	for _, p := range inline {
+		set.InlinePolicyNames = append(set.InlinePolicyNames, aws.ToString(p.PolicyName))
+	}
+	return set
+}
 
 // ListAttachedUserPolicyARNs returns the ARNs of the managed policies
 // attached to an IAM user, every page of them.

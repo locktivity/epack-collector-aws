@@ -182,7 +182,11 @@ Without `iam:ListSAMLProviders`, the SAML provider counts are left out with a `p
 
 The access-posture file's admins come from `iam:ListAttachedUserPolicies`, `iam:ListUserPolicies`, `iam:ListGroupsForUser`, `iam:ListAttachedGroupPolicies`, and `iam:ListGroupPolicies`, called for each IAM user with a console password. Without them, the admin values are left out with a `permission_denied` gap that names the missing action.
 
-Its unrestricted and write access credential values come from the same five calls, made for each IAM user with an active access key, and from the documents of the policies they list: `iam:GetPolicy` and `iam:GetPolicyVersion` read the default version of each managed policy attached to the user or one of its groups, and `iam:GetUserPolicy` and `iam:GetGroupPolicy` read the inline policies. `iam:GetUser` reads the user's permissions boundary. Without one of them, the values the unread policy could change are left out with a `permission_denied` gap that names the missing action. A `collect` list that leaves out `access-posture` skips all of these calls.
+Its unrestricted and write access credential values come from the same five calls, made for each IAM user with an active access key, and from the documents of the policies they list: `iam:GetPolicy` and `iam:GetPolicyVersion` read the default version of each managed policy attached to the user or one of its groups, and `iam:GetUserPolicy` and `iam:GetGroupPolicy` read the inline policies. `iam:GetUser` reads the user's permissions boundary. Without one of them, the values the unread policy could change are left out with a `permission_denied` gap that names the missing action. Below the audit level, a `collect` list that leaves out `access-posture` skips all of these calls.
+
+From the audit level, the detailed file's `iam.users[]` and `iam.groups[]` list each IAM user's groups and permissions boundary, and the policies of both, whatever `collect` holds. `iam:GetAccountAuthorizationDetails` lists every IAM user and group with all of these, up to 1,000 in each call, and the access-posture file's values use the same answer. When that call fails, the collector warns and reads each IAM user on its own, five at a time, with the five List calls and `iam:GetUser`, so nothing is left out. That is four calls or more for each user, so with thousands of IAM users it can take longer than the 10 minutes a run is allowed.
+
+A user or group whose policies can't be listed has them left out with a gap, and so does a user whose permissions boundary can't be read. When any user's groups can't be listed, `iam.groups` is left out, since a group could be missing from it. A user deleted since AWS made the credential report is in no group, so it doesn't leave `iam.groups` out.
 
 The access-posture file's connected apps come from `iam:ListRoles`, which the trust-level policy already allows for IAM Identity Center's roles, and `organizations:ListAccounts`, which is optional and best effort: it succeeds only from the Organizations management account or a delegated administrator. Every level calls both, except a run below the audit level whose `collect` list leaves out `access-posture`. Without `organizations:ListAccounts`, a role that lets another account in without MFA leaves the connected app values out with a `permission_denied` gap, and `apps_present` is still true when another account the run collects shows an account outside its organization.
 
@@ -325,10 +329,12 @@ The minimum policy. Required for every collection level.
 
 ### Audit level
 
-Add these actions to the trust-level policy above. They surface the Identity Center access model (permission sets, the user and group roster, membership and account-assignment edges), per-function Lambda configuration, KMS alias enrichment, and web ACL logging state.
+Add these actions to the trust-level policy above. They surface the Identity Center access model (permission sets, the user and group roster, membership and account-assignment edges), per-function Lambda configuration, KMS alias enrichment, web ACL logging state, and every IAM user and group in one listing.
 
 ```json
 [
+  "iam:GetAccountAuthorizationDetails",
+
   "sso:DescribePermissionSet",
   "sso:ListAccountsForProvisionedPermissionSet",
   "sso:ListManagedPoliciesInPermissionSet",
@@ -347,6 +353,8 @@ Add these actions to the trust-level policy above. They surface the Identity Cen
   "wafv2:GetLoggingConfiguration"
 ]
 ```
+
+`iam:GetAccountAuthorizationDetails` is optional: without it, the collector reads each IAM user on its own, which takes longer in an account with many. The collector asks it for users and groups only. The action itself also allows reading the account's roles and customer managed policies, with their policy documents.
 
 `wafv2:GetLoggingConfiguration` is best effort: without it, per-ACL rows report `logging_evaluated: false` rather than failing the region.
 

@@ -6,8 +6,8 @@
   },
   "audit": {
     "question": "Can a reviewer independently verify the controls?",
-    "summary": "Per-resource rows with identifying names and configuration detail for each surface, with account IDs and the IAM Identity Center users, groups, permission sets, and account assignments. It also holds role trust policies, bucket policies, and security group rules. No per-user activity.",
-    "access": ["sso:DescribePermissionSet", "sso:ListAccountsForProvisionedPermissionSet", "sso:ListManagedPoliciesInPermissionSet", "sso:ListCustomerManagedPolicyReferencesInPermissionSet", "sso:GetInlinePolicyForPermissionSet", "sso:ListAccountAssignments", "identitystore:ListGroupMemberships", "lambda:GetPolicy", "lambda:ListAliases", "lambda:ListFunctionUrlConfigs", "kms:ListAliases", "wafv2:GetLoggingConfiguration"]
+    "summary": "Per-resource rows with identifying names and configuration detail for each surface, with account IDs and the IAM Identity Center users, groups, permission sets, and account assignments. It also holds each IAM user's groups, policy names, and permissions boundary, role trust policies, bucket policies, and security group rules. No per-user activity.",
+    "access": ["iam:GetAccountAuthorizationDetails", "sso:DescribePermissionSet", "sso:ListAccountsForProvisionedPermissionSet", "sso:ListManagedPoliciesInPermissionSet", "sso:ListCustomerManagedPolicyReferencesInPermissionSet", "sso:GetInlinePolicyForPermissionSet", "sso:ListAccountAssignments", "identitystore:ListGroupMemberships", "lambda:GetPolicy", "lambda:ListAliases", "lambda:ListFunctionUrlConfigs", "kms:ListAliases", "wafv2:GetLoggingConfiguration"]
   },
   "internal": {
     "question": "Can someone investigate and remediate issues?",

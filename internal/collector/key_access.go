@@ -158,8 +158,8 @@ func (p *iamPolicies) verdictOf(user string) keyVerdict {
 	for _, g := range groups.names {
 		collect(p.group(g), func(name string) documentRead { return p.groupDocument(g, name) })
 	}
-	boundary, err := p.boundaryOf(user)
-	fail(err)
+	boundary := p.boundaryOf(user)
+	fail(boundary.err)
 
 	reach := evaluateKeyPolicies(statements, readOnly)
 	v := keyVerdict{unrestricted: signalOf(reach.unrestricted()), write: signalOf(reach.write)}
@@ -172,7 +172,7 @@ func (p *iamPolicies) verdictOf(user string) keyVerdict {
 		if !reach.denyAll && !reach.narrowed && !reach.sourceDeny {
 			v.unrestricted = signalUnknown
 		}
-	case boundary:
+	case boundary.arn != "":
 		if v.unrestricted == signalYes {
 			v.unrestricted = signalUnknown
 		}
@@ -234,16 +234,6 @@ func (p *iamPolicies) document(key string, what named, read func() (string, erro
 	}
 	p.documents[key] = d
 	return d
-}
-
-// boundaryOf reports whether the IAM user has a permissions boundary.
-func (p *iamPolicies) boundaryOf(user string) (bool, error) {
-	arn, err := p.client.GetUserPermissionsBoundary(p.ctx, user)
-	if err != nil {
-		p.warn(named{"the permissions boundary of IAM user " + user, "the permissions boundary of an IAM user"}, err)
-		return false, err
-	}
-	return arn != "", nil
 }
 
 // keyReach is what a user's identity policies let its access keys do.
