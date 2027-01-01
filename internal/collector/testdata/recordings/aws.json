@@ -1,6 +1,6 @@
 {
   "name": "aws",
-  "recorded_at": "2026-11-13T01:12:38Z",
+  "recorded_at": "2027-01-01T06:22:57Z",
   "collector": "aws",
   "collector_version": "record",
   "config": {
@@ -16,7 +16,7 @@
     {
       "operation": "github.id_token.get",
       "method": "GET",
-      "url": "https://token.actions.githubusercontent.test/idtoken",
+      "url": "https://token.actions.githubusercontent.test/idtoken?api-version=2.0&audience=sts.amazonaws.com",
       "status": 200,
       "header": {
         "Content-Type": [
@@ -43,7 +43,7 @@
           "text/xml"
         ]
       },
-      "body": "<AssumeRoleWithWebIdentityResponse xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\">\n  <AssumeRoleWithWebIdentityResult>\n    <Audience>sts.amazonaws.com</Audience>\n    <AssumedRoleUser>\n      <AssumedRoleId>AROABTX3GSDSQAAAAAAAA:1794532358863665023</AssumedRoleId>\n      <Arn>arn:aws:sts::111122223333:assumed-role/epack-sandbox-collector/1794532358863665023</Arn>\n    </AssumedRoleUser>\n    <Provider>arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com</Provider>\n    <Credentials>\n      <AccessKeyId>ASIAEXAMPLE000000001</AccessKeyId>\n      <SecretAccessKey>REDACTED</SecretAccessKey>\n      <SessionToken>REDACTED</SessionToken>\n      <Expiration>2026-11-13T02:12:38Z</Expiration>\n    </Credentials>\n    <PackedPolicySize>25</PackedPolicySize>\n    <SubjectFromWebIdentityToken>REDACTED</SubjectFromWebIdentityToken>\n    <SessionTokenSize>1060</SessionTokenSize>\n    <SessionTokenUtilization>25</SessionTokenUtilization>\n  </AssumeRoleWithWebIdentityResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000001</RequestId>\n  </ResponseMetadata>\n</AssumeRoleWithWebIdentityResponse>\n"
+      "body": "<AssumeRoleWithWebIdentityResponse xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\">\n  <AssumeRoleWithWebIdentityResult>\n    <Audience>sts.amazonaws.com</Audience>\n    <AssumedRoleUser>\n      <AssumedRoleId>AROABTX3GSDSQAAAAAAAA:1798784578201560453</AssumedRoleId>\n      <Arn>arn:aws:sts::111122223333:assumed-role/epack-sandbox-collector/1798784578201560453</Arn>\n    </AssumedRoleUser>\n    <Provider>arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com</Provider>\n    <Credentials>\n      <AccessKeyId>ASIAEXAMPLE000000001</AccessKeyId>\n      <SecretAccessKey>REDACTED</SecretAccessKey>\n      <SessionToken>REDACTED</SessionToken>\n      <Expiration>2027-01-01T07:22:58Z</Expiration>\n    </Credentials>\n    <PackedPolicySize>25</PackedPolicySize>\n    <SubjectFromWebIdentityToken>REDACTED</SubjectFromWebIdentityToken>\n    <SessionTokenSize>1048</SessionTokenSize>\n    <SessionTokenUtilization>25</SessionTokenUtilization>\n  </AssumeRoleWithWebIdentityResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000001</RequestId>\n  </ResponseMetadata>\n</AssumeRoleWithWebIdentityResponse>\n"
     },
     {
       "operation": "aws.sts.GetCallerIdentity",
@@ -59,7 +59,7 @@
           "text/xml"
         ]
       },
-      "body": "<GetCallerIdentityResponse xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\">\n  <GetCallerIdentityResult>\n    <Arn>arn:aws:sts::111122223333:assumed-role/epack-sandbox-collector/1794532358863665023</Arn>\n    <UserId>AROABTX3GSDSQAAAAAAAA:1794532358863665023</UserId>\n    <Account>111122223333</Account>\n  </GetCallerIdentityResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000002</RequestId>\n  </ResponseMetadata>\n</GetCallerIdentityResponse>\n"
+      "body": "<GetCallerIdentityResponse xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\">\n  <GetCallerIdentityResult>\n    <Arn>arn:aws:sts::111122223333:assumed-role/epack-sandbox-collector/1798784578201560453</Arn>\n    <UserId>AROABTX3GSDSQAAAAAAAA:1798784578201560453</UserId>\n    <Account>111122223333</Account>\n  </GetCallerIdentityResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000002</RequestId>\n  </ResponseMetadata>\n</GetCallerIdentityResponse>\n"
     },
     {
       "operation": "aws.iam.ListAccountAliases",
@@ -107,7 +107,7 @@
           "text/xml"
         ]
       },
-      "body": "<GetCredentialReportResponse xmlns=\"https://iam.amazonaws.com/doc/2010-05-08/\">\n  <GetCredentialReportResult>\n    <GeneratedTime>2026-11-12T21:50:02Z</GeneratedTime>\n    <ReportFormat>text/csv</ReportFormat>\n    <Content>dXNlcixhcm4sdXNlcl9jcmVhdGlvbl90aW1lLHBhc3N3b3JkX2VuYWJsZWQscGFzc3dvcmRfbGFzdF91c2VkLHBhc3N3b3JkX2xhc3RfY2hhbmdlZCxwYXNzd29yZF9uZXh0X3JvdGF0aW9uLG1mYV9hY3RpdmUsYWNjZXNzX2tleV8xX2FjdGl2ZSxhY2Nlc3Nfa2V5XzFfbGFzdF9yb3RhdGVkLGFjY2Vzc19rZXlfMV9sYXN0X3VzZWRfZGF0ZSxhY2Nlc3Nfa2V5XzFfbGFzdF91c2VkX3JlZ2lvbixhY2Nlc3Nfa2V5XzFfbGFzdF91c2VkX3NlcnZpY2UsYWNjZXNzX2tleV8yX2FjdGl2ZSxhY2Nlc3Nfa2V5XzJfbGFzdF9yb3RhdGVkLGFjY2Vzc19rZXlfMl9sYXN0X3VzZWRfZGF0ZSxhY2Nlc3Nfa2V5XzJfbGFzdF91c2VkX3JlZ2lvbixhY2Nlc3Nfa2V5XzJfbGFzdF91c2VkX3NlcnZpY2UsY2VydF8xX2FjdGl2ZSxjZXJ0XzFfbGFzdF9yb3RhdGVkLGNlcnRfMl9hY3RpdmUsY2VydF8yX2xhc3Rfcm90YXRlZAo8cm9vdF9hY2NvdW50Pixhcm46YXdzOmlhbTo6MTExMTIyMjIzMzMzOnJvb3QsMjAyNi0xMC0xOVQxODoxMjozN1osdHJ1ZSxub19pbmZvcm1hdGlvbiwyMDI2LTEwLTE5VDE4OjEyOjM3Wixub3Rfc3VwcG9ydGVkLHRydWUsZmFsc2UsTi9BLE4vQSxOL0EsTi9BLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsZmFsc2UsTi9BCmVwYWNrLXNhbmRib3gtMS1tZmEtbmV3LWtleSxhcm46YXdzOmlhbTo6MTExMTIyMjIzMzMzOnVzZXIvZXBhY2stc2FuZGJveC0xLW1mYS1uZXcta2V5LDIwMjYtMTAtMjFUMjA6MDg6NTRaLGZhbHNlLE4vQSxOL0EsTi9BLHRydWUsdHJ1ZSwyMDI2LTEwLTIxVDIwOjA5OjQwWixOL0EsTi9BLE4vQSxmYWxzZSxOL0EsTi9BLE4vQSxOL0EsZmFsc2UsTi9BLGZhbHNlLE4vQQplcGFjay1zYW5kYm94LTItbm8tbWZhLW9sZC1rZXksYXJuOmF3czppYW06OjExMTEyMjIyMzMzMzp1c2VyL2VwYWNrLXNhbmRib3gtMi1uby1tZmEtb2xkLWtleSwyMDI2LTEwLTIxVDIwOjA4OjU0WixmYWxzZSxOL0EsTi9BLE4vQSxmYWxzZSx0cnVlLDIwMjYtMTAtMjFUMjA6MTA6NDBaLE4vQSxOL0EsTi9BLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsZmFsc2UsTi9BCmVwYWNrLXNhbmRib3gtMy1tZmEtbm8ta2V5LGFybjphd3M6aWFtOjoxMTExMjIyMjMzMzM6dXNlci9lcGFjay1zYW5kYm94LTMtbWZhLW5vLWtleSwyMDI2LTEwLTIxVDIwOjA4OjU1WixmYWxzZSxOL0EsTi9BLE4vQSx0cnVlLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsTi9BLE4vQSxOL0EsZmFsc2UsTi9BLGZhbHNlLE4vQQplcGFjay1zYW5kYm94LTQtbm8tbWZhLW5vLWtleSxhcm46YXdzOmlhbTo6MTExMTIyMjIzMzMzOnVzZXIvZXBhY2stc2FuZGJveC00LW5vLW1mYS1uby1rZXksMjAyNi0xMC0yMVQyMDowODo1NVosZmFsc2UsTi9BLE4vQSxOL0EsZmFsc2UsZmFsc2UsTi9BLE4vQSxOL0EsTi9BLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsZmFsc2UsTi9B</Content>\n  </GetCredentialReportResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000005</RequestId>\n  </ResponseMetadata>\n</GetCredentialReportResponse>\n"
+      "body": "<GetCredentialReportResponse xmlns=\"https://iam.amazonaws.com/doc/2010-05-08/\">\n  <GetCredentialReportResult>\n    <GeneratedTime>2027-01-01T05:08:24Z</GeneratedTime>\n    <ReportFormat>text/csv</ReportFormat>\n    <Content>dXNlcixhcm4sdXNlcl9jcmVhdGlvbl90aW1lLHBhc3N3b3JkX2VuYWJsZWQscGFzc3dvcmRfbGFzdF91c2VkLHBhc3N3b3JkX2xhc3RfY2hhbmdlZCxwYXNzd29yZF9uZXh0X3JvdGF0aW9uLG1mYV9hY3RpdmUsYWNjZXNzX2tleV8xX2FjdGl2ZSxhY2Nlc3Nfa2V5XzFfbGFzdF9yb3RhdGVkLGFjY2Vzc19rZXlfMV9sYXN0X3VzZWRfZGF0ZSxhY2Nlc3Nfa2V5XzFfbGFzdF91c2VkX3JlZ2lvbixhY2Nlc3Nfa2V5XzFfbGFzdF91c2VkX3NlcnZpY2UsYWNjZXNzX2tleV8yX2FjdGl2ZSxhY2Nlc3Nfa2V5XzJfbGFzdF9yb3RhdGVkLGFjY2Vzc19rZXlfMl9sYXN0X3VzZWRfZGF0ZSxhY2Nlc3Nfa2V5XzJfbGFzdF91c2VkX3JlZ2lvbixhY2Nlc3Nfa2V5XzJfbGFzdF91c2VkX3NlcnZpY2UsY2VydF8xX2FjdGl2ZSxjZXJ0XzFfbGFzdF9yb3RhdGVkLGNlcnRfMl9hY3RpdmUsY2VydF8yX2xhc3Rfcm90YXRlZAo8cm9vdF9hY2NvdW50Pixhcm46YXdzOmlhbTo6MTExMTIyMjIzMzMzOnJvb3QsMjAyNi0xMC0xOVQxODoxMjozN1osdHJ1ZSxub19pbmZvcm1hdGlvbiwyMDI2LTEwLTE5VDE4OjEyOjM3Wixub3Rfc3VwcG9ydGVkLHRydWUsZmFsc2UsTi9BLE4vQSxOL0EsTi9BLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsZmFsc2UsTi9BCmVwYWNrLXNhbmRib3gtMS1tZmEtbmV3LWtleSxhcm46YXdzOmlhbTo6MTExMTIyMjIzMzMzOnVzZXIvZXBhY2stc2FuZGJveC0xLW1mYS1uZXcta2V5LDIwMjYtMTAtMjFUMjA6MDg6NTRaLGZhbHNlLE4vQSxOL0EsTi9BLHRydWUsdHJ1ZSwyMDI2LTEyLTIwVDIwOjA5OjQwWixOL0EsTi9BLE4vQSxmYWxzZSxOL0EsTi9BLE4vQSxOL0EsZmFsc2UsTi9BLGZhbHNlLE4vQQplcGFjay1zYW5kYm94LTItbm8tbWZhLW9sZC1rZXksYXJuOmF3czppYW06OjExMTEyMjIyMzMzMzp1c2VyL2VwYWNrLXNhbmRib3gtMi1uby1tZmEtb2xkLWtleSwyMDI2LTEwLTIxVDIwOjA4OjU0WixmYWxzZSxOL0EsTi9BLE4vQSxmYWxzZSx0cnVlLDIwMjYtMTAtMjFUMjA6MTA6NDBaLE4vQSxOL0EsTi9BLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsZmFsc2UsTi9BCmVwYWNrLXNhbmRib3gtMy1tZmEtbm8ta2V5LGFybjphd3M6aWFtOjoxMTExMjIyMjMzMzM6dXNlci9lcGFjay1zYW5kYm94LTMtbWZhLW5vLWtleSwyMDI2LTEwLTIxVDIwOjA4OjU1WixmYWxzZSxOL0EsTi9BLE4vQSx0cnVlLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsTi9BLE4vQSxOL0EsZmFsc2UsTi9BLGZhbHNlLE4vQQplcGFjay1zYW5kYm94LTQtbm8tbWZhLW5vLWtleSxhcm46YXdzOmlhbTo6MTExMTIyMjIzMzMzOnVzZXIvZXBhY2stc2FuZGJveC00LW5vLW1mYS1uby1rZXksMjAyNi0xMC0yMVQyMDowODo1NVosZmFsc2UsTi9BLE4vQSxOL0EsZmFsc2UsZmFsc2UsTi9BLE4vQSxOL0EsTi9BLGZhbHNlLE4vQSxOL0EsTi9BLE4vQSxmYWxzZSxOL0EsZmFsc2UsTi9B</Content>\n  </GetCredentialReportResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000005</RequestId>\n  </ResponseMetadata>\n</GetCredentialReportResponse>\n"
     },
     {
       "operation": "aws.iam.GetAccountSummary",
@@ -254,7 +254,44 @@
           "text/xml"
         ]
       },
-      "body": "<ListRolesResponse xmlns=\"https://iam.amazonaws.com/doc/2010-05-08/\">\n  <ListRolesResult>\n    <IsTruncated>false</IsTruncated>\n    <Roles>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22access-analyzer.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Path>/aws-service-role/access-analyzer.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForAccessAnalyzer</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer</Arn>\n        <CreateDate>2026-10-21T20:08:54Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22resource-explorer-2.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Path>/aws-service-role/resource-explorer-2.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForResourceExplorer</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/resource-explorer-2.amazonaws.com/AWSServiceRoleForResourceExplorer</Arn>\n        <CreateDate>2026-10-19T18:30:52Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22sso.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Service-linked role used by AWS SSO to manage AWS resources, including IAM roles, policies and SAML IdP on your behalf.</Description>\n        <Path>/aws-service-role/sso.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForSSO</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO</Arn>\n        <CreateDate>2026-10-21T20:04:46Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22support.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Enables resource access for AWS to provide billing, administrative and support services</Description>\n        <Path>/aws-service-role/support.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForSupport</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport</Arn>\n        <CreateDate>2026-10-19T18:12:37Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22trustedadvisor.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Access for the AWS Trusted Advisor Service to help reduce cost, increase performance, and improve security of your AWS environment.</Description>\n        <Path>/aws-service-role/trustedadvisor.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForTrustedAdvisor</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor</Arn>\n        <CreateDate>2026-10-19T18:12:37Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Federated%22%3A%22arn%3Aaws%3Aiam%3A%3A111122223333%3Aoidc-provider%2Ftoken.actions.githubusercontent.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRoleWithWebIdentity%22%2C%22Condition%22%3A%7B%22StringEquals%22%3A%7B%22token.actions.githubusercontent.com%3Aaud%22%3A%22sts.amazonaws.com%22%2C%22token.actions.githubusercontent.com%3Asub%22%3A%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-aws%22%7D%7D%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Read-only role the AWS collector signs in as in the aws sandbox.</Description>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>epack-sandbox-collector</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/epack-sandbox-collector</Arn>\n        <CreateDate>2026-10-19T18:45:02Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22lambda.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>epack-sandbox-key-rotator</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/epack-sandbox-key-rotator</Arn>\n        <CreateDate>2026-10-21T20:08:53Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Federated%22%3A%22arn%3Aaws%3Aiam%3A%3A111122223333%3Aoidc-provider%2Ftoken.actions.githubusercontent.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRoleWithWebIdentity%22%2C%22Condition%22%3A%7B%22StringEquals%22%3A%7B%22token.actions.githubusercontent.com%3Aaud%22%3A%22sts.amazonaws.com%22%2C%22token.actions.githubusercontent.com%3Asub%22%3A%5B%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-email-dns%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-tls%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-aws%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-okta%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-github-compliant%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-github-noncompliant%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-clickhouse%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-microsoft-cloud%22%5D%7D%7D%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Plans the sandbox Terraform from GitHub Actions jobs in a sandbox environment.</Description>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>epack-sandbox-terraform</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/epack-sandbox-terraform</Arn>\n        <CreateDate>2026-10-19T18:45:02Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22AWS%22%3A%22arn%3Aaws%3Aiam%3A%3A955680114369%3Aroot%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%2C%22Condition%22%3A%7B%22Bool%22%3A%7B%22aws%3AMultiFactorAuthPresent%22%3A%22true%22%7D%7D%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description/>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>SandboxAdmin</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/SandboxAdmin</Arn>\n        <CreateDate>2026-10-19T18:35:44Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22ec2.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>tls-sandbox-host</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/tls-sandbox-host</Arn>\n        <CreateDate>2026-10-22T14:33:43Z</CreateDate>\n      </member>\n    </Roles>\n  </ListRolesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000013</RequestId>\n  </ResponseMetadata>\n</ListRolesResponse>\n"
+      "body": "<ListRolesResponse xmlns=\"https://iam.amazonaws.com/doc/2010-05-08/\">\n  <ListRolesResult>\n    <IsTruncated>false</IsTruncated>\n    <Roles>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22access-analyzer.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/aws-service-role/access-analyzer.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForAccessAnalyzer</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer</Arn>\n        <CreateDate>2026-10-21T20:08:54Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22resource-explorer-2.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/aws-service-role/resource-explorer-2.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForResourceExplorer</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/resource-explorer-2.amazonaws.com/AWSServiceRoleForResourceExplorer</Arn>\n        <CreateDate>2026-10-19T18:30:52Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22sso.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Service-linked role used by AWS SSO to manage AWS resources, including IAM roles, policies and SAML IdP on your behalf.</Description>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/aws-service-role/sso.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForSSO</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO</Arn>\n        <CreateDate>2026-10-21T20:04:46Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22support.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Enables resource access for AWS to provide billing, administrative and support services</Description>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/aws-service-role/support.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForSupport</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport</Arn>\n        <CreateDate>2026-10-19T18:12:37Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22trustedadvisor.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Access for the AWS Trusted Advisor Service to help reduce cost, increase performance, and improve security of your AWS environment.</Description>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/aws-service-role/trustedadvisor.amazonaws.com/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>AWSServiceRoleForTrustedAdvisor</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor</Arn>\n        <CreateDate>2026-10-19T18:12:37Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Federated%22%3A%22arn%3Aaws%3Aiam%3A%3A111122223333%3Aoidc-provider%2Ftoken.actions.githubusercontent.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRoleWithWebIdentity%22%2C%22Condition%22%3A%7B%22StringEquals%22%3A%7B%22token.actions.githubusercontent.com%3Asub%22%3A%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-aws%22%2C%22token.actions.githubusercontent.com%3Aaud%22%3A%22sts.amazonaws.com%22%7D%7D%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Read-only role the AWS collector signs in as in the aws sandbox.</Description>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>epack-sandbox-collector</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/epack-sandbox-collector</Arn>\n        <CreateDate>2026-10-19T18:45:02Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22lambda.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>epack-sandbox-key-rotator</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/epack-sandbox-key-rotator</Arn>\n        <CreateDate>2026-10-21T20:08:53Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Federated%22%3A%22arn%3Aaws%3Aiam%3A%3A111122223333%3Aoidc-provider%2Ftoken.actions.githubusercontent.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRoleWithWebIdentity%22%2C%22Condition%22%3A%7B%22StringEquals%22%3A%7B%22token.actions.githubusercontent.com%3Asub%22%3A%5B%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-email-dns%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-tls%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-aws%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-okta%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-github-compliant%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-github-noncompliant%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-clickhouse%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-microsoft-cloud%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-cloudflare%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-google-cloud%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-google-workspace%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-nebius%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-gitlab-compliant%22%2C%22repo%3Alocktivity%40147464937%2Fepack-collector-sandboxes%123456789012%3Aenvironment%3Asandbox-gitlab-noncompliant%22%5D%2C%22token.actions.githubusercontent.com%3Aaud%22%3A%22sts.amazonaws.com%22%7D%7D%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description>Plans the sandbox Terraform from GitHub Actions jobs in a sandbox environment.</Description>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>epack-sandbox-terraform</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/epack-sandbox-terraform</Arn>\n        <CreateDate>2026-10-19T18:45:02Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22AWS%22%3A%22arn%3Aaws%3Aiam%3A%3A955680114369%3Aroot%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%2C%22Condition%22%3A%7B%22Bool%22%3A%7B%22aws%3AMultiFactorAuthPresent%22%3A%22true%22%7D%7D%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <Description/>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>SandboxAdmin</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/SandboxAdmin</Arn>\n        <CreateDate>2026-10-19T18:35:44Z</CreateDate>\n      </member>\n      <member>\n        <AssumeRolePolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22ec2.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D</AssumeRolePolicyDocument>\n        <RoleId>AROABTX3GSDSQAAAAAAAA</RoleId>\n        <MaxSigninSessionDuration>3600</MaxSigninSessionDuration>\n        <Path>/</Path>\n        <MaxSessionDuration>3600</MaxSessionDuration>\n        <RoleName>tls-sandbox-host</RoleName>\n        <Arn>arn:aws:iam::111122223333:role/tls-sandbox-host</Arn>\n        <CreateDate>2026-10-22T14:33:43Z</CreateDate>\n      </member>\n    </Roles>\n  </ListRolesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000013</RequestId>\n  </ResponseMetadata>\n</ListRolesResponse>\n"
+    },
+    {
+      "operation": "aws.iam.GetAccountAuthorizationDetails",
+      "method": "POST",
+      "url": "https://iam.amazonaws.com/?",
+      "request_body": {
+        "Action": "GetAccountAuthorizationDetails",
+        "Filter.member.1": "User",
+        "Filter.member.2": "Group",
+        "MaxItems": "1000",
+        "Version": "2010-05-08"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<GetAccountAuthorizationDetailsResponse xmlns=\"https://iam.amazonaws.com/doc/2010-05-08/\">\n  <GetAccountAuthorizationDetailsResult>\n    <IsTruncated>false</IsTruncated>\n    <Policies/>\n    <UserDetailList>\n      <member>\n        <Path>/</Path>\n        <AttachedManagedPolicies/>\n        <GroupList>\n          <member>epack-sandbox-no-access</member>\n        </GroupList>\n        <UserName>epack-sandbox-1-mfa-new-key</UserName>\n        <Arn>arn:aws:iam::111122223333:user/epack-sandbox-1-mfa-new-key</Arn>\n        <UserId>AIDABTX3GSDSQAAAAAAAA</UserId>\n        <Tags>\n          <member>\n            <Value>epack-collector-sandboxes</Value>\n            <Key>Project</Key>\n          </member>\n          <member>\n            <Value>aws</Value>\n            <Key>Sandbox</Key>\n          </member>\n        </Tags>\n        <CreateDate>2026-10-21T20:08:54Z</CreateDate>\n      </member>\n      <member>\n        <Path>/</Path>\n        <AttachedManagedPolicies/>\n        <GroupList>\n          <member>epack-sandbox-no-access</member>\n        </GroupList>\n        <UserName>epack-sandbox-2-no-mfa-old-key</UserName>\n        <Arn>arn:aws:iam::111122223333:user/epack-sandbox-2-no-mfa-old-key</Arn>\n        <UserId>AIDABTX3GSDSQAAAAAAAA</UserId>\n        <Tags>\n          <member>\n            <Value>aws</Value>\n            <Key>Sandbox</Key>\n          </member>\n          <member>\n            <Value>epack-collector-sandboxes</Value>\n            <Key>Project</Key>\n          </member>\n        </Tags>\n        <CreateDate>2026-10-21T20:08:54Z</CreateDate>\n      </member>\n      <member>\n        <Path>/</Path>\n        <AttachedManagedPolicies/>\n        <GroupList>\n          <member>epack-sandbox-no-access</member>\n        </GroupList>\n        <UserName>epack-sandbox-3-mfa-no-key</UserName>\n        <Arn>arn:aws:iam::111122223333:user/epack-sandbox-3-mfa-no-key</Arn>\n        <UserId>AIDABTX3GSDSQAAAAAAAA</UserId>\n        <Tags>\n          <member>\n            <Value>epack-collector-sandboxes</Value>\n            <Key>Project</Key>\n          </member>\n          <member>\n            <Value>aws</Value>\n            <Key>Sandbox</Key>\n          </member>\n        </Tags>\n        <CreateDate>2026-10-21T20:08:55Z</CreateDate>\n      </member>\n      <member>\n        <Path>/</Path>\n        <AttachedManagedPolicies/>\n        <GroupList>\n          <member>epack-sandbox-no-access</member>\n        </GroupList>\n        <UserName>epack-sandbox-4-no-mfa-no-key</UserName>\n        <Arn>arn:aws:iam::111122223333:user/epack-sandbox-4-no-mfa-no-key</Arn>\n        <UserId>AIDABTX3GSDSQAAAAAAAA</UserId>\n        <Tags>\n          <member>\n            <Value>epack-collector-sandboxes</Value>\n            <Key>Project</Key>\n          </member>\n          <member>\n            <Value>aws</Value>\n            <Key>Sandbox</Key>\n          </member>\n        </Tags>\n        <CreateDate>2026-10-21T20:08:55Z</CreateDate>\n      </member>\n    </UserDetailList>\n    <RoleDetailList/>\n    <GroupDetailList>\n      <member>\n        <Path>/</Path>\n        <GroupName>epack-sandbox-no-access</GroupName>\n        <AttachedManagedPolicies/>\n        <GroupId>AGPABTX3GSDSQAAAAAAAA</GroupId>\n        <Arn>arn:aws:iam::111122223333:group/epack-sandbox-no-access</Arn>\n        <GroupPolicyList>\n          <member>\n            <PolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Action%22%3A%22%2A%22%2C%22Effect%22%3A%22Deny%22%2C%22Resource%22%3A%22%2A%22%2C%22Sid%22%3A%22SandboxUsersCannotActOnAnything%22%7D%5D%7D</PolicyDocument>\n            <PolicyName>deny-all</PolicyName>\n          </member>\n        </GroupPolicyList>\n        <CreateDate>2026-10-21T20:08:54Z</CreateDate>\n      </member>\n    </GroupDetailList>\n  </GetAccountAuthorizationDetailsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000014</RequestId>\n  </ResponseMetadata>\n</GetAccountAuthorizationDetailsResponse>\n"
+    },
+    {
+      "operation": "aws.iam.GetGroupPolicy",
+      "method": "POST",
+      "url": "https://iam.amazonaws.com/?",
+      "request_body": {
+        "Action": "GetGroupPolicy",
+        "GroupName": "epack-sandbox-no-access",
+        "PolicyName": "deny-all",
+        "Version": "2010-05-08"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<GetGroupPolicyResponse xmlns=\"https://iam.amazonaws.com/doc/2010-05-08/\">\n  <GetGroupPolicyResult>\n    <PolicyDocument>%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Action%22%3A%22%2A%22%2C%22Effect%22%3A%22Deny%22%2C%22Resource%22%3A%22%2A%22%2C%22Sid%22%3A%22SandboxUsersCannotActOnAnything%22%7D%5D%7D</PolicyDocument>\n    <GroupName>epack-sandbox-no-access</GroupName>\n    <PolicyName>deny-all</PolicyName>\n  </GetGroupPolicyResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000015</RequestId>\n  </ResponseMetadata>\n</GetGroupPolicyResponse>\n"
     },
     {
       "operation": "aws.s3control.GetPublicAccessBlock",
@@ -571,7 +608,7 @@
           "application/xml"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchPublicAccessBlockConfiguration</Code><Message>The public access block configuration was not found</Message><BucketName>epack-sandbox-111122223333-pab-absent</BucketName><RequestId>4Y7V9Y8MPPGH95EX</RequestId><HostId>scrubbed-token-1</HostId></Error>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchPublicAccessBlockConfiguration</Code><Message>The public access block configuration was not found</Message><BucketName>epack-sandbox-111122223333-pab-absent</BucketName><RequestId>SW2EZ85D0RRJS90R</RequestId><HostId>scrubbed-token-1</HostId></Error>"
     },
     {
       "operation": "aws.s3.GetBucketEncryption",
@@ -609,7 +646,7 @@
           "application/xml"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchBucketPolicy</Code><Message>The bucket policy does not exist</Message><BucketName>epack-sandbox-111122223333-pab-absent</BucketName><RequestId>J974PKPRYMSGTME6</RequestId><HostId>scrubbed-token-2</HostId></Error>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchBucketPolicy</Code><Message>The bucket policy does not exist</Message><BucketName>epack-sandbox-111122223333-pab-absent</BucketName><RequestId>SW2A8MN1QTTSCX8T</RequestId><HostId>YnoVKFkxVHlfEaHlSupJwhpTzmNdPcZFpP/scrubbed-token-2</HostId></Error>"
     },
     {
       "operation": "aws.s3.GetBucketLocation",
@@ -739,7 +776,7 @@
           "application/xml"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchBucketPolicy</Code><Message>The bucket policy does not exist</Message><BucketName>epack-sandbox-111122223333-pab-off</BucketName><RequestId>J97FMZ35E8PZ47YV</RequestId><HostId>scrubbed-token-3</HostId></Error>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchBucketPolicy</Code><Message>The bucket policy does not exist</Message><BucketName>epack-sandbox-111122223333-pab-off</BucketName><RequestId>SW2FFCSMEFGAKY64</RequestId><HostId>scrubbed-token-3</HostId></Error>"
     },
     {
       "operation": "aws.cloudfront.ListDistributions",
@@ -768,44 +805,12 @@
           "text/xml"
         ]
       },
-      "body": "<DescribeDBInstancesResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeDBInstancesResult>\n    <DBInstances/>\n  </DescribeDBInstancesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000014</RequestId>\n  </ResponseMetadata>\n</DescribeDBInstancesResponse>\n"
-    },
-    {
-      "operation": "aws.rds.DescribeDBInstances",
-      "method": "POST",
-      "url": "https://rds.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeDBInstances",
-        "Version": "2014-10-31"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml"
-        ]
-      },
-      "body": "<DescribeDBInstancesResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeDBInstancesResult>\n    <DBInstances/>\n  </DescribeDBInstancesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000015</RequestId>\n  </ResponseMetadata>\n</DescribeDBInstancesResponse>\n"
+      "body": "<DescribeDBInstancesResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeDBInstancesResult>\n    <DBInstances/>\n  </DescribeDBInstancesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000016</RequestId>\n  </ResponseMetadata>\n</DescribeDBInstancesResponse>\n"
     },
     {
       "operation": "aws.rds.DescribeDBClusters",
       "method": "POST",
       "url": "https://rds.us-east-1.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeDBClusters",
-        "Version": "2014-10-31"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml"
-        ]
-      },
-      "body": "<DescribeDBClustersResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeDBClustersResult>\n    <DBClusters/>\n  </DescribeDBClustersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000016</RequestId>\n  </ResponseMetadata>\n</DescribeDBClustersResponse>\n"
-    },
-    {
-      "operation": "aws.rds.DescribeDBClusters",
-      "method": "POST",
-      "url": "https://rds.us-west-2.amazonaws.com/?",
       "request_body": {
         "Action": "DescribeDBClusters",
         "Version": "2014-10-31"
@@ -835,6 +840,38 @@
       "body": "<DescribeEventSubscriptionsResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeEventSubscriptionsResult>\n    <EventSubscriptionsList/>\n  </DescribeEventSubscriptionsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000018</RequestId>\n  </ResponseMetadata>\n</DescribeEventSubscriptionsResponse>\n"
     },
     {
+      "operation": "aws.rds.DescribeDBInstances",
+      "method": "POST",
+      "url": "https://rds.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeDBInstances",
+        "Version": "2014-10-31"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<DescribeDBInstancesResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeDBInstancesResult>\n    <DBInstances/>\n  </DescribeDBInstancesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000019</RequestId>\n  </ResponseMetadata>\n</DescribeDBInstancesResponse>\n"
+    },
+    {
+      "operation": "aws.rds.DescribeDBClusters",
+      "method": "POST",
+      "url": "https://rds.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeDBClusters",
+        "Version": "2014-10-31"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<DescribeDBClustersResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeDBClustersResult>\n    <DBClusters/>\n  </DescribeDBClustersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000020</RequestId>\n  </ResponseMetadata>\n</DescribeDBClustersResponse>\n"
+    },
+    {
       "operation": "aws.rds.DescribeEventSubscriptions",
       "method": "POST",
       "url": "https://rds.us-west-2.amazonaws.com/?",
@@ -848,7 +885,7 @@
           "text/xml"
         ]
       },
-      "body": "<DescribeEventSubscriptionsResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeEventSubscriptionsResult>\n    <EventSubscriptionsList/>\n  </DescribeEventSubscriptionsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000019</RequestId>\n  </ResponseMetadata>\n</DescribeEventSubscriptionsResponse>\n"
+      "body": "<DescribeEventSubscriptionsResponse xmlns=\"http://rds.amazonaws.com/doc/2014-10-31/\">\n  <DescribeEventSubscriptionsResult>\n    <EventSubscriptionsList/>\n  </DescribeEventSubscriptionsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000021</RequestId>\n  </ResponseMetadata>\n</DescribeEventSubscriptionsResponse>\n"
     },
     {
       "operation": "aws.ec2.DescribeVpcs",
@@ -865,7 +902,23 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000020</requestId><vpcSet><item><vpcId>vpc-0776136517f1891ef</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0667470ec3a037b6f</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0ecb3493bce7dbaaa</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000022</requestId><vpcSet><item><vpcId>vpc-0776136517f1891ef</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0667470ec3a037b6f</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0ecb3493bce7dbaaa</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
+    },
+    {
+      "operation": "aws.ec2.DescribeSecurityGroups",
+      "method": "POST",
+      "url": "https://ec2.us-east-1.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeSecurityGroups",
+        "Version": "2016-11-15"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml;charset=UTF-8"
+        ]
+      },
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSecurityGroupsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000023</requestId><securityGroupInfo><item><ownerId>111122223333</ownerId><groupId>sg-0276b46b08414b6ac</groupId><groupName>default</groupName><groupDescription>default VPC security group</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions/><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-0276b46b08414b6ac</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-0ce4349a68d9a3e42</groupId><groupName>epack-sandbox-tcp-20-25-open</groupName><groupDescription>A port range from anywhere that includes SSH</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>20</fromPort><toPort>25</toPort><groups/><ipRanges><item><cidrIp>0.0.0.0/0</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-0ce4349a68d9a3e42</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-043dc5cc90b189dca</groupId><groupName>epack-sandbox-ssh-open-ipv4</groupName><groupDescription>SSH from anywhere over IPv4</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>22</fromPort><toPort>22</toPort><groups/><ipRanges><item><cidrIp>0.0.0.0/0</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-043dc5cc90b189dca</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-00142d1428525c851</groupId><groupName>epack-sandbox-ssh-restricted</groupName><groupDescription>SSH from a private range only</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>22</fromPort><toPort>22</toPort><groups/><ipRanges><item><cidrIp>10.0.0.0/8</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-00142d1428525c851</securityGroupArn></item></securityGroupInfo></DescribeSecurityGroupsResponse>"
     },
     {
       "operation": "aws.ec2.DescribeVpcs",
@@ -882,39 +935,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000021</requestId><vpcSet><item><vpcId>vpc-039d83452f6823445</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0844c889f07f9bbf0</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0b821bc9911007322</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
-    },
-    {
-      "operation": "aws.ec2.DescribeSecurityGroups",
-      "method": "POST",
-      "url": "https://ec2.us-east-1.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeSecurityGroups",
-        "Version": "2016-11-15"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml;charset=UTF-8"
-        ]
-      },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSecurityGroupsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000022</requestId><securityGroupInfo><item><ownerId>111122223333</ownerId><groupId>sg-0276b46b08414b6ac</groupId><groupName>default</groupName><groupDescription>default VPC security group</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions/><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-0276b46b08414b6ac</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-0ce4349a68d9a3e42</groupId><groupName>epack-sandbox-tcp-20-25-open</groupName><groupDescription>A port range from anywhere that includes SSH</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>20</fromPort><toPort>25</toPort><groups/><ipRanges><item><cidrIp>0.0.0.0/0</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-0ce4349a68d9a3e42</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-043dc5cc90b189dca</groupId><groupName>epack-sandbox-ssh-open-ipv4</groupName><groupDescription>SSH from anywhere over IPv4</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>22</fromPort><toPort>22</toPort><groups/><ipRanges><item><cidrIp>0.0.0.0/0</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-043dc5cc90b189dca</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-00142d1428525c851</groupId><groupName>epack-sandbox-ssh-restricted</groupName><groupDescription>SSH from a private range only</groupDescription><vpcId>vpc-0776136517f1891ef</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>22</fromPort><toPort>22</toPort><groups/><ipRanges><item><cidrIp>10.0.0.0/8</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-east-1:111122223333:security-group/sg-00142d1428525c851</securityGroupArn></item></securityGroupInfo></DescribeSecurityGroupsResponse>"
-    },
-    {
-      "operation": "aws.ec2.DescribeSecurityGroups",
-      "method": "POST",
-      "url": "https://ec2.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeSecurityGroups",
-        "Version": "2016-11-15"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml;charset=UTF-8"
-        ]
-      },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSecurityGroupsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000023</requestId><securityGroupInfo><item><ownerId>111122223333</ownerId><groupId>sg-07c7116f04862302c</groupId><groupName>default</groupName><groupDescription>default VPC security group</groupDescription><vpcId>vpc-039d83452f6823445</vpcId><ipPermissions/><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-west-2:111122223333:security-group/sg-07c7116f04862302c</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-029b2e7d642b92b3b</groupId><groupName>epack-sandbox-rdp-restricted</groupName><groupDescription>RDP from a private range only</groupDescription><vpcId>vpc-039d83452f6823445</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>3389</fromPort><toPort>3389</toPort><groups/><ipRanges><item><cidrIp>10.0.0.0/8</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-west-2:111122223333:security-group/sg-029b2e7d642b92b3b</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-05ae5add9a4c81c6e</groupId><groupName>epack-sandbox-rdp-open-ipv6</groupName><groupDescription>RDP from anywhere over IPv6</groupDescription><vpcId>vpc-039d83452f6823445</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>3389</fromPort><toPort>3389</toPort><groups/><ipRanges/><ipv6Ranges><item><cidrIpv6>::/0</cidrIpv6></item></ipv6Ranges><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-west-2:111122223333:security-group/sg-05ae5add9a4c81c6e</securityGroupArn></item></securityGroupInfo></DescribeSecurityGroupsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000024</requestId><vpcSet><item><vpcId>vpc-039d83452f6823445</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0844c889f07f9bbf0</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0b821bc9911007322</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
     },
     {
       "operation": "aws.lambda.ListFunctions",
@@ -940,7 +961,7 @@
               "OptimizationStatus": "Off",
               "ApplyOn": "None"
             },
-            "RevisionId": "00000000-0000-4000-8000-000000000024",
+            "RevisionId": "00000000-0000-4000-8000-000000000025",
             "LastModified": "2026-10-21T20:09:04.524+0000",
             "AcceleratorConfig": null,
             "FunctionName": "epack-sandbox-key-rotator",
@@ -980,6 +1001,7 @@
               },
               "Error": null
             },
+            "RuntimeConfig": null,
             "EphemeralStorage": {
               "Size": 512
             },
@@ -1006,8 +1028,24 @@
       "body": {
         "Policy": "{\"Version\":\"2012-10-17\",\"Id\":\"default\",\"Statement\":[{\"Sid\":\"AllowScheduledRotation\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Action\":\"lambda:InvokeFunction\",\"Resource\":\"arn:aws:lambda:us-east-1:111122223333:function:epack-sandbox-key-rotator\",\"Condition\":{\"ArnLike\":{\"AWS:SourceArn\":\"arn:aws:events:us-east-1:111122223333:rule/epack-sandbox-key-rotator\"}}}]}",
         "PublicAccessAllowed": false,
-        "RevisionId": "00000000-0000-4000-8000-000000000025"
+        "RevisionId": "00000000-0000-4000-8000-000000000026"
       }
+    },
+    {
+      "operation": "aws.ec2.DescribeSecurityGroups",
+      "method": "POST",
+      "url": "https://ec2.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeSecurityGroups",
+        "Version": "2016-11-15"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml;charset=UTF-8"
+        ]
+      },
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSecurityGroupsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000027</requestId><securityGroupInfo><item><ownerId>111122223333</ownerId><groupId>sg-07c7116f04862302c</groupId><groupName>default</groupName><groupDescription>default VPC security group</groupDescription><vpcId>vpc-039d83452f6823445</vpcId><ipPermissions/><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-west-2:111122223333:security-group/sg-07c7116f04862302c</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-029b2e7d642b92b3b</groupId><groupName>epack-sandbox-rdp-restricted</groupName><groupDescription>RDP from a private range only</groupDescription><vpcId>vpc-039d83452f6823445</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>3389</fromPort><toPort>3389</toPort><groups/><ipRanges><item><cidrIp>10.0.0.0/8</cidrIp></item></ipRanges><ipv6Ranges/><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-west-2:111122223333:security-group/sg-029b2e7d642b92b3b</securityGroupArn></item><item><ownerId>111122223333</ownerId><groupId>sg-05ae5add9a4c81c6e</groupId><groupName>epack-sandbox-rdp-open-ipv6</groupName><groupDescription>RDP from anywhere over IPv6</groupDescription><vpcId>vpc-039d83452f6823445</vpcId><ipPermissions><item><ipProtocol>tcp</ipProtocol><fromPort>3389</fromPort><toPort>3389</toPort><groups/><ipRanges/><ipv6Ranges><item><cidrIpv6>::/0</cidrIpv6></item></ipv6Ranges><prefixListIds/></item></ipPermissions><ipPermissionsEgress/><tagSet><item><key>Project</key><value>epack-collector-sandboxes</value></item><item><key>Sandbox</key><value>aws</value></item></tagSet><securityGroupArn>arn:aws:ec2:us-west-2:111122223333:security-group/sg-05ae5add9a4c81c6e</securityGroupArn></item></securityGroupInfo></DescribeSecurityGroupsResponse>"
     },
     {
       "operation": "aws.lambda.ListFunctionUrlConfigs",
@@ -1025,6 +1063,28 @@
       }
     },
     {
+      "operation": "aws.ec2.DescribeInstances",
+      "method": "POST",
+      "url": "https://ec2.us-east-1.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeInstances",
+        "Filter.1.Name": "instance-state-name",
+        "Filter.1.Value.1": "pending",
+        "Filter.1.Value.2": "running",
+        "Filter.1.Value.3": "shutting-down",
+        "Filter.1.Value.4": "stopping",
+        "Filter.1.Value.5": "stopped",
+        "Version": "2016-11-15"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml;charset=UTF-8"
+        ]
+      },
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeInstancesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000028</requestId><reservationSet/></DescribeInstancesResponse>"
+    },
+    {
       "operation": "aws.lambda.ListFunctions",
       "method": "GET",
       "url": "https://lambda.us-west-2.amazonaws.com/2015-03-31/functions?",
@@ -1040,38 +1100,6 @@
       }
     },
     {
-      "operation": "aws.ec2.DescribeInstances",
-      "method": "POST",
-      "url": "https://ec2.us-east-1.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeInstances",
-        "Version": "2016-11-15"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml;charset=UTF-8"
-        ]
-      },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeInstancesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000026</requestId><reservationSet/></DescribeInstancesResponse>"
-    },
-    {
-      "operation": "aws.ec2.DescribeInstances",
-      "method": "POST",
-      "url": "https://ec2.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeInstances",
-        "Version": "2016-11-15"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml;charset=UTF-8"
-        ]
-      },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeInstancesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000027</requestId><reservationSet/></DescribeInstancesResponse>"
-    },
-    {
       "operation": "aws.ec2.DescribeVolumes",
       "method": "POST",
       "url": "https://ec2.us-east-1.amazonaws.com/?",
@@ -1085,7 +1113,29 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVolumesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000028</requestId><volumeSet/></DescribeVolumesResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVolumesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000029</requestId><volumeSet/></DescribeVolumesResponse>"
+    },
+    {
+      "operation": "aws.ec2.DescribeInstances",
+      "method": "POST",
+      "url": "https://ec2.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeInstances",
+        "Filter.1.Name": "instance-state-name",
+        "Filter.1.Value.1": "pending",
+        "Filter.1.Value.2": "running",
+        "Filter.1.Value.3": "shutting-down",
+        "Filter.1.Value.4": "stopping",
+        "Filter.1.Value.5": "stopped",
+        "Version": "2016-11-15"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml;charset=UTF-8"
+        ]
+      },
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeInstancesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000030</requestId><reservationSet/></DescribeInstancesResponse>"
     },
     {
       "operation": "aws.ec2.DescribeVpcs",
@@ -1101,7 +1151,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000029</requestId><vpcSet><item><vpcId>vpc-0776136517f1891ef</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0667470ec3a037b6f</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0ecb3493bce7dbaaa</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000031</requestId><vpcSet><item><vpcId>vpc-0776136517f1891ef</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0667470ec3a037b6f</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0ecb3493bce7dbaaa</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
     },
     {
       "operation": "aws.ec2.DescribeVolumes",
@@ -1117,7 +1167,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVolumesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000030</requestId><volumeSet/></DescribeVolumesResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVolumesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000032</requestId><volumeSet/></DescribeVolumesResponse>"
     },
     {
       "operation": "aws.cloudwatchlogs.DescribeLogGroups",
@@ -1142,7 +1192,7 @@
             "logGroupName": "/aws/lambda/epack-sandbox-key-rotator",
             "metricFilterCount": 0,
             "retentionInDays": 30,
-            "storedBytes": 457
+            "storedBytes": 460
           }
         ]
       }
@@ -1161,7 +1211,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000031</requestId><vpcSet><item><vpcId>vpc-039d83452f6823445</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0844c889f07f9bbf0</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0b821bc9911007322</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000033</requestId><vpcSet><item><vpcId>vpc-039d83452f6823445</vpcId><ownerId>111122223333</ownerId><state>available</state><cidrBlock>172.31.0.0/16</cidrBlock><cidrBlockAssociationSet><item><cidrBlock>172.31.0.0/16</cidrBlock><associationId>vpc-cidr-assoc-0844c889f07f9bbf0</associationId><cidrBlockState><state>associated</state></cidrBlockState></item></cidrBlockAssociationSet><dhcpOptionsId>dopt-0b821bc9911007322</dhcpOptionsId><dhcpOptionsSource>vpc</dhcpOptionsSource><tagSet><item><key>Sandbox</key><value>aws</value></item><item><key>Project</key><value>epack-collector-sandboxes</value></item></tagSet><instanceTenancy>default</instanceTenancy><isDefault>true</isDefault><blockPublicAccessStates><internetGatewayBlockMode>off</internetGatewayBlockMode></blockPublicAccessStates></item></vpcSet></DescribeVpcsResponse>"
     },
     {
       "operation": "aws.cloudwatch.DescribeAlarms",
@@ -1191,7 +1241,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000032</requestId><snapshotSet/></DescribeSnapshotsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000034</requestId><snapshotSet/></DescribeSnapshotsResponse>"
     },
     {
       "operation": "aws.cloudwatchlogs.DescribeLogGroups",
@@ -1236,7 +1286,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000033</requestId><snapshotSet/></DescribeSnapshotsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000035</requestId><snapshotSet/></DescribeSnapshotsResponse>"
     },
     {
       "operation": "aws.ec2.DescribeImages",
@@ -1254,37 +1304,7 @@
           "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeImagesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000034</requestId><imagesSet/></DescribeImagesResponse>"
-    },
-    {
-      "operation": "aws.cloudwatch.DescribeAlarms",
-      "method": "POST",
-      "url": "https://monitoring.us-west-2.amazonaws.com/service/GraniteServiceVersion20100801/operation/DescribeAlarms?",
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "application/cbor"
-        ]
-      },
-      "body_encoding": "base64",
-      "body": "o29Db21wb3NpdGVBbGFybXOAaUxvZ0FsYXJtc4BsTWV0cmljQWxhcm1zgA=="
-    },
-    {
-      "operation": "aws.ec2.DescribeSnapshots",
-      "method": "POST",
-      "url": "https://ec2.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeSnapshots",
-        "Owner.1": "self",
-        "Version": "2016-11-15"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml;charset=UTF-8"
-        ]
-      },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000035</requestId><snapshotSet/></DescribeSnapshotsResponse>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeImagesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000036</requestId><imagesSet/></DescribeImagesResponse>"
     },
     {
       "operation": "aws.elasticloadbalancingv2.DescribeLoadBalancers",
@@ -1301,7 +1321,7 @@
           "text/xml"
         ]
       },
-      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000036</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
+      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000037</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
     },
     {
       "operation": "aws.elasticloadbalancingv2.DescribeTargetGroups",
@@ -1317,43 +1337,20 @@
           "text/xml"
         ]
       },
-      "body": "<DescribeTargetGroupsResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeTargetGroupsResult>\n    <TargetGroups/>\n  </DescribeTargetGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000037</RequestId>\n  </ResponseMetadata>\n</DescribeTargetGroupsResponse>\n"
+      "body": "<DescribeTargetGroupsResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeTargetGroupsResult>\n    <TargetGroups/>\n  </DescribeTargetGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000038</RequestId>\n  </ResponseMetadata>\n</DescribeTargetGroupsResponse>\n"
     },
     {
-      "operation": "aws.ec2.DescribeSnapshots",
+      "operation": "aws.cloudwatch.DescribeAlarms",
       "method": "POST",
-      "url": "https://ec2.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeSnapshots",
-        "Owner.1": "self",
-        "RestorableBy.1": "all",
-        "Version": "2016-11-15"
-      },
+      "url": "https://monitoring.us-west-2.amazonaws.com/service/GraniteServiceVersion20100801/operation/DescribeAlarms?",
       "status": 200,
       "header": {
         "Content-Type": [
-          "text/xml;charset=UTF-8"
+          "application/cbor"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000038</requestId><snapshotSet/></DescribeSnapshotsResponse>"
-    },
-    {
-      "operation": "aws.ec2.DescribeImages",
-      "method": "POST",
-      "url": "https://ec2.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeImages",
-        "IncludeDisabled": "true",
-        "Owner.1": "self",
-        "Version": "2016-11-15"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml;charset=UTF-8"
-        ]
-      },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeImagesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000039</requestId><imagesSet/></DescribeImagesResponse>"
+      "body_encoding": "base64",
+      "body": "o29Db21wb3NpdGVBbGFybXOAaUxvZ0FsYXJtc4BsTWV0cmljQWxhcm1zgA=="
     },
     {
       "operation": "aws.sesv2.ListConfigurationSets",
@@ -1386,12 +1383,13 @@
       "body": {
         "ArchivingOptions": null,
         "ConfigurationSetName": "epack-sandbox-tls-optional",
+        "ContactListOptions": null,
         "DeliveryOptions": {
           "MaxDeliverySeconds": null,
           "MaxRetryMinutes": null,
           "RoutingServer": null,
           "SendingPoolName": null,
-          "SharedPoolDeliveryMode": null,
+          "SharedPoolDeliveryMode": "ACCOUNT",
           "SmtpRelayArn": null,
           "TlsPolicy": "OPTIONAL"
         },
@@ -1419,6 +1417,23 @@
       }
     },
     {
+      "operation": "aws.ec2.DescribeSnapshots",
+      "method": "POST",
+      "url": "https://ec2.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeSnapshots",
+        "Owner.1": "self",
+        "Version": "2016-11-15"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml;charset=UTF-8"
+        ]
+      },
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000039</requestId><snapshotSet/></DescribeSnapshotsResponse>"
+    },
+    {
       "operation": "aws.sesv2.GetConfigurationSet",
       "method": "GET",
       "url": "https://email.us-east-1.amazonaws.com/v2/email/configuration-sets/epack-sandbox-tls-require?",
@@ -1431,12 +1446,13 @@
       "body": {
         "ArchivingOptions": null,
         "ConfigurationSetName": "epack-sandbox-tls-require",
+        "ContactListOptions": null,
         "DeliveryOptions": {
           "MaxDeliverySeconds": null,
           "MaxRetryMinutes": null,
           "RoutingServer": null,
           "SendingPoolName": null,
-          "SharedPoolDeliveryMode": null,
+          "SharedPoolDeliveryMode": "ACCOUNT",
           "SmtpRelayArn": null,
           "TlsPolicy": "REQUIRE"
         },
@@ -1464,23 +1480,6 @@
       }
     },
     {
-      "operation": "aws.elasticloadbalancingv2.DescribeLoadBalancers",
-      "method": "POST",
-      "url": "https://elasticloadbalancing.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeLoadBalancers",
-        "Version": "2015-12-01"
-      },
-      "times": 1,
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml"
-        ]
-      },
-      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000040</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
-    },
-    {
       "operation": "aws.sesv2.ListEmailIdentities",
       "method": "GET",
       "url": "https://email.us-east-1.amazonaws.com/v2/email/identities?",
@@ -1496,20 +1495,22 @@
       }
     },
     {
-      "operation": "aws.elasticloadbalancingv2.DescribeTargetGroups",
+      "operation": "aws.ec2.DescribeSnapshots",
       "method": "POST",
-      "url": "https://elasticloadbalancing.us-west-2.amazonaws.com/?",
+      "url": "https://ec2.us-west-2.amazonaws.com/?",
       "request_body": {
-        "Action": "DescribeTargetGroups",
-        "Version": "2015-12-01"
+        "Action": "DescribeSnapshots",
+        "Owner.1": "self",
+        "RestorableBy.1": "all",
+        "Version": "2016-11-15"
       },
       "status": 200,
       "header": {
         "Content-Type": [
-          "text/xml"
+          "text/xml;charset=UTF-8"
         ]
       },
-      "body": "<DescribeTargetGroupsResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeTargetGroupsResult>\n    <TargetGroups/>\n  </DescribeTargetGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000041</RequestId>\n  </ResponseMetadata>\n</DescribeTargetGroupsResponse>\n"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeSnapshotsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000040</requestId><snapshotSet/></DescribeSnapshotsResponse>"
     },
     {
       "operation": "aws.ecs.ListClusters",
@@ -1527,34 +1528,22 @@
       }
     },
     {
-      "operation": "aws.sesv2.ListConfigurationSets",
-      "method": "GET",
-      "url": "https://email.us-west-2.amazonaws.com/v2/email/configuration-sets?",
+      "operation": "aws.ec2.DescribeImages",
+      "method": "POST",
+      "url": "https://ec2.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeImages",
+        "IncludeDisabled": "true",
+        "Owner.1": "self",
+        "Version": "2016-11-15"
+      },
       "status": 200,
       "header": {
         "Content-Type": [
-          "application/x-amz-json-1.1"
+          "text/xml;charset=UTF-8"
         ]
       },
-      "body": {
-        "ConfigurationSets": [],
-        "NextToken": null
-      }
-    },
-    {
-      "operation": "aws.sesv2.ListEmailIdentities",
-      "method": "GET",
-      "url": "https://email.us-west-2.amazonaws.com/v2/email/identities?",
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "application/x-amz-json-1.1"
-        ]
-      },
-      "body": {
-        "EmailIdentities": [],
-        "NextToken": null
-      }
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeImagesResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-4000-8000-000000000041</requestId><imagesSet/></DescribeImagesResponse>"
     },
     {
       "operation": "aws.applicationautoscaling.DescribeScalableTargets",
@@ -1591,19 +1580,21 @@
       }
     },
     {
-      "operation": "aws.ecs.ListClusters",
+      "operation": "aws.elasticloadbalancingv2.DescribeLoadBalancers",
       "method": "POST",
-      "url": "https://ecs.us-west-2.amazonaws.com/?",
-      "request_body": {},
+      "url": "https://elasticloadbalancing.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeLoadBalancers",
+        "Version": "2015-12-01"
+      },
+      "times": 1,
       "status": 200,
       "header": {
         "Content-Type": [
-          "application/x-amz-json-1.1"
+          "text/xml"
         ]
       },
-      "body": {
-        "clusterArns": []
-      }
+      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000042</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
     },
     {
       "operation": "aws.autoscaling.DescribePolicies",
@@ -1619,7 +1610,23 @@
           "text/xml"
         ]
       },
-      "body": "<DescribePoliciesResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribePoliciesResult>\n    <ScalingPolicies/>\n  </DescribePoliciesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000042</RequestId>\n  </ResponseMetadata>\n</DescribePoliciesResponse>\n"
+      "body": "<DescribePoliciesResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribePoliciesResult>\n    <ScalingPolicies/>\n  </DescribePoliciesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000043</RequestId>\n  </ResponseMetadata>\n</DescribePoliciesResponse>\n"
+    },
+    {
+      "operation": "aws.elasticloadbalancingv2.DescribeTargetGroups",
+      "method": "POST",
+      "url": "https://elasticloadbalancing.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeTargetGroups",
+        "Version": "2015-12-01"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<DescribeTargetGroupsResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeTargetGroupsResult>\n    <TargetGroups/>\n  </DescribeTargetGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000044</RequestId>\n  </ResponseMetadata>\n</DescribeTargetGroupsResponse>\n"
     },
     {
       "operation": "aws.autoscaling.DescribeAutoScalingGroups",
@@ -1635,41 +1642,7 @@
           "text/xml"
         ]
       },
-      "body": "<DescribeAutoScalingGroupsResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribeAutoScalingGroupsResult>\n    <AutoScalingGroups/>\n  </DescribeAutoScalingGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000043</RequestId>\n  </ResponseMetadata>\n</DescribeAutoScalingGroupsResponse>\n"
-    },
-    {
-      "operation": "aws.applicationautoscaling.DescribeScalableTargets",
-      "method": "POST",
-      "url": "https://application-autoscaling.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "ServiceNamespace": "ecs"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "application/x-amz-json-1.1"
-        ]
-      },
-      "body": {
-        "ScalableTargets": []
-      }
-    },
-    {
-      "operation": "aws.applicationautoscaling.DescribeScalingPolicies",
-      "method": "POST",
-      "url": "https://application-autoscaling.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "ServiceNamespace": "ecs"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "application/x-amz-json-1.1"
-        ]
-      },
-      "body": {
-        "ScalingPolicies": []
-      }
+      "body": "<DescribeAutoScalingGroupsResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribeAutoScalingGroupsResult>\n    <AutoScalingGroups/>\n  </DescribeAutoScalingGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000045</RequestId>\n  </ResponseMetadata>\n</DescribeAutoScalingGroupsResponse>\n"
     },
     {
       "operation": "aws.kms.ListAliases",
@@ -1714,7 +1687,7 @@
             "AliasName": "alias/aws/lambda",
             "CreationDate": 1.792613344722E9,
             "LastUpdatedDate": 1.792613344722E9,
-            "TargetKeyId": "00000000-0000-4000-8000-000000000044"
+            "TargetKeyId": "00000000-0000-4000-8000-000000000046"
           },
           {
             "AliasArn": "arn:aws:kms:us-east-1:111122223333:alias/aws/rds",
@@ -1755,8 +1728,8 @@
         "KeyCount": 1,
         "Keys": [
           {
-            "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000000-0000-4000-8000-000000000044",
-            "KeyId": "00000000-0000-4000-8000-000000000044"
+            "KeyArn": "arn:aws:kms:us-east-1:111122223333:key/00000000-0000-4000-8000-000000000046",
+            "KeyId": "00000000-0000-4000-8000-000000000046"
           }
         ],
         "Truncated": false
@@ -1767,7 +1740,7 @@
       "method": "POST",
       "url": "https://kms.us-east-1.amazonaws.com/?",
       "request_body": {
-        "KeyId": "00000000-0000-4000-8000-000000000044"
+        "KeyId": "00000000-0000-4000-8000-000000000046"
       },
       "status": 200,
       "header": {
@@ -1778,7 +1751,7 @@
       "body": {
         "KeyMetadata": {
           "AWSAccountId": "111122223333",
-          "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000000-0000-4000-8000-000000000044",
+          "Arn": "arn:aws:kms:us-east-1:111122223333:key/00000000-0000-4000-8000-000000000046",
           "CreationDate": 1.792613344574E9,
           "CurrentKeyMaterialId": "f2eff1dbb568260960b093b8a9d7dc335d6f514bcacb9e80767dd92b0d038593",
           "CustomerMasterKeySpec": "SYMMETRIC_DEFAULT",
@@ -1787,7 +1760,7 @@
           "EncryptionAlgorithms": [
             "SYMMETRIC_DEFAULT"
           ],
-          "KeyId": "00000000-0000-4000-8000-000000000044",
+          "KeyId": "00000000-0000-4000-8000-000000000046",
           "KeyManager": "AWS",
           "KeySpec": "SYMMETRIC_DEFAULT",
           "KeyState": "Enabled",
@@ -1798,20 +1771,34 @@
       }
     },
     {
-      "operation": "aws.autoscaling.DescribePolicies",
-      "method": "POST",
-      "url": "https://autoscaling.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribePolicies",
-        "Version": "2011-01-01"
-      },
+      "operation": "aws.sesv2.ListConfigurationSets",
+      "method": "GET",
+      "url": "https://email.us-west-2.amazonaws.com/v2/email/configuration-sets?",
       "status": 200,
       "header": {
         "Content-Type": [
-          "text/xml"
+          "application/x-amz-json-1.1"
         ]
       },
-      "body": "<DescribePoliciesResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribePoliciesResult>\n    <ScalingPolicies/>\n  </DescribePoliciesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000045</RequestId>\n  </ResponseMetadata>\n</DescribePoliciesResponse>\n"
+      "body": {
+        "ConfigurationSets": [],
+        "NextToken": null
+      }
+    },
+    {
+      "operation": "aws.sesv2.ListEmailIdentities",
+      "method": "GET",
+      "url": "https://email.us-west-2.amazonaws.com/v2/email/identities?",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/x-amz-json-1.1"
+        ]
+      },
+      "body": {
+        "EmailIdentities": [],
+        "NextToken": null
+      }
     },
     {
       "operation": "aws.secretsmanager.ListSecrets",
@@ -1831,22 +1818,6 @@
       }
     },
     {
-      "operation": "aws.autoscaling.DescribeAutoScalingGroups",
-      "method": "POST",
-      "url": "https://autoscaling.us-west-2.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeAutoScalingGroups",
-        "Version": "2011-01-01"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml"
-        ]
-      },
-      "body": "<DescribeAutoScalingGroupsResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribeAutoScalingGroupsResult>\n    <AutoScalingGroups/>\n  </DescribeAutoScalingGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000046</RequestId>\n  </ResponseMetadata>\n</DescribeAutoScalingGroupsResponse>\n"
-    },
-    {
       "operation": "aws.ssm.DescribeParameters",
       "method": "POST",
       "url": "https://ssm.us-east-1.amazonaws.com/?",
@@ -1860,6 +1831,120 @@
       "body": {
         "Parameters": []
       }
+    },
+    {
+      "operation": "aws.ecs.ListClusters",
+      "method": "POST",
+      "url": "https://ecs.us-west-2.amazonaws.com/?",
+      "request_body": {},
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/x-amz-json-1.1"
+        ]
+      },
+      "body": {
+        "clusterArns": []
+      }
+    },
+    {
+      "operation": "aws.wafv2.ListWebACLs",
+      "method": "POST",
+      "url": "https://wafv2.us-east-1.amazonaws.com/?",
+      "request_body": {
+        "Scope": "REGIONAL"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/x-amz-json-1.1"
+        ]
+      },
+      "body": {
+        "WebACLs": []
+      }
+    },
+    {
+      "operation": "aws.elasticloadbalancingv2.DescribeLoadBalancers",
+      "method": "POST",
+      "url": "https://elasticloadbalancing.us-east-1.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeLoadBalancers",
+        "Version": "2015-12-01"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000047</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
+    },
+    {
+      "operation": "aws.applicationautoscaling.DescribeScalableTargets",
+      "method": "POST",
+      "url": "https://application-autoscaling.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "ServiceNamespace": "ecs"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/x-amz-json-1.1"
+        ]
+      },
+      "body": {
+        "ScalableTargets": []
+      }
+    },
+    {
+      "operation": "aws.applicationautoscaling.DescribeScalingPolicies",
+      "method": "POST",
+      "url": "https://application-autoscaling.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "ServiceNamespace": "ecs"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/x-amz-json-1.1"
+        ]
+      },
+      "body": {
+        "ScalingPolicies": []
+      }
+    },
+    {
+      "operation": "aws.autoscaling.DescribePolicies",
+      "method": "POST",
+      "url": "https://autoscaling.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribePolicies",
+        "Version": "2011-01-01"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<DescribePoliciesResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribePoliciesResult>\n    <ScalingPolicies/>\n  </DescribePoliciesResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000048</RequestId>\n  </ResponseMetadata>\n</DescribePoliciesResponse>\n"
+    },
+    {
+      "operation": "aws.autoscaling.DescribeAutoScalingGroups",
+      "method": "POST",
+      "url": "https://autoscaling.us-west-2.amazonaws.com/?",
+      "request_body": {
+        "Action": "DescribeAutoScalingGroups",
+        "Version": "2011-01-01"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "text/xml"
+        ]
+      },
+      "body": "<DescribeAutoScalingGroupsResponse xmlns=\"http://autoscaling.amazonaws.com/doc/2011-01-01/\">\n  <DescribeAutoScalingGroupsResult>\n    <AutoScalingGroups/>\n  </DescribeAutoScalingGroupsResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000049</RequestId>\n  </ResponseMetadata>\n</DescribeAutoScalingGroupsResponse>\n"
     },
     {
       "operation": "aws.kms.ListAliases",
@@ -1916,7 +2001,7 @@
             "AliasName": "alias/aws/ssm",
             "CreationDate": 1.792613334129E9,
             "LastUpdatedDate": 1.792613334129E9,
-            "TargetKeyId": "00000000-0000-4000-8000-000000000047"
+            "TargetKeyId": "00000000-0000-4000-8000-000000000050"
           },
           {
             "AliasArn": "arn:aws:kms:us-west-2:111122223333:alias/aws/xray",
@@ -1941,28 +2026,11 @@
         "KeyCount": 1,
         "Keys": [
           {
-            "KeyArn": "arn:aws:kms:us-west-2:111122223333:key/00000000-0000-4000-8000-000000000047",
-            "KeyId": "00000000-0000-4000-8000-000000000047"
+            "KeyArn": "arn:aws:kms:us-west-2:111122223333:key/00000000-0000-4000-8000-000000000050",
+            "KeyId": "00000000-0000-4000-8000-000000000050"
           }
         ],
         "Truncated": false
-      }
-    },
-    {
-      "operation": "aws.wafv2.ListWebACLs",
-      "method": "POST",
-      "url": "https://wafv2.us-east-1.amazonaws.com/?",
-      "request_body": {
-        "Scope": "REGIONAL"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "application/x-amz-json-1.1"
-        ]
-      },
-      "body": {
-        "WebACLs": []
       }
     },
     {
@@ -1970,7 +2038,7 @@
       "method": "POST",
       "url": "https://kms.us-west-2.amazonaws.com/?",
       "request_body": {
-        "KeyId": "00000000-0000-4000-8000-000000000047"
+        "KeyId": "00000000-0000-4000-8000-000000000050"
       },
       "status": 200,
       "header": {
@@ -1981,7 +2049,7 @@
       "body": {
         "KeyMetadata": {
           "AWSAccountId": "111122223333",
-          "Arn": "arn:aws:kms:us-west-2:111122223333:key/00000000-0000-4000-8000-000000000047",
+          "Arn": "arn:aws:kms:us-west-2:111122223333:key/00000000-0000-4000-8000-000000000050",
           "CreationDate": 1.792613334025E9,
           "CurrentKeyMaterialId": "857f3983d9abe6bcf8503f0a16b1e86a42cb3095e8add24728afabfc44c47dba",
           "CustomerMasterKeySpec": "SYMMETRIC_DEFAULT",
@@ -1990,7 +2058,7 @@
           "EncryptionAlgorithms": [
             "SYMMETRIC_DEFAULT"
           ],
-          "KeyId": "00000000-0000-4000-8000-000000000047",
+          "KeyId": "00000000-0000-4000-8000-000000000050",
           "KeyManager": "AWS",
           "KeySpec": "SYMMETRIC_DEFAULT",
           "KeyState": "Enabled",
@@ -1999,22 +2067,6 @@
           "Origin": "AWS_KMS"
         }
       }
-    },
-    {
-      "operation": "aws.elasticloadbalancingv2.DescribeLoadBalancers",
-      "method": "POST",
-      "url": "https://elasticloadbalancing.us-east-1.amazonaws.com/?",
-      "request_body": {
-        "Action": "DescribeLoadBalancers",
-        "Version": "2015-12-01"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "text/xml"
-        ]
-      },
-      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000048</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
     },
     {
       "operation": "aws.secretsmanager.ListSecrets",
@@ -2103,7 +2155,7 @@
           "text/xml"
         ]
       },
-      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000049</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
+      "body": "<DescribeLoadBalancersResponse xmlns=\"http://elasticloadbalancing.amazonaws.com/doc/2015-12-01/\">\n  <DescribeLoadBalancersResult>\n    <LoadBalancers/>\n  </DescribeLoadBalancersResult>\n  <ResponseMetadata>\n    <RequestId>00000000-0000-4000-8000-000000000051</RequestId>\n  </ResponseMetadata>\n</DescribeLoadBalancersResponse>\n"
     },
     {
       "operation": "aws.wafv2.ListWebACLs",
@@ -2250,10 +2302,10 @@
       },
       "body": {
         "IsLogging": true,
-        "LatestDeliveryAttemptSucceeded": "2026-11-13T00:36:40Z",
-        "LatestDeliveryAttemptTime": "2026-11-13T00:36:40Z",
-        "LatestDeliveryTime": 1.79453020042E9,
-        "LatestDigestDeliveryTime": 1.794529214835E9,
+        "LatestDeliveryAttemptSucceeded": "2027-01-01T05:55:36Z",
+        "LatestDeliveryAttemptTime": "2027-01-01T05:55:36Z",
+        "LatestDeliveryTime": 1.798782936767E9,
+        "LatestDigestDeliveryTime": 1.798784401302E9,
         "LatestNotificationAttemptSucceeded": "",
         "LatestNotificationAttemptTime": "",
         "StartLoggingTime": 1.79261333638E9,
@@ -2276,9 +2328,9 @@
       },
       "body": {
         "IsLogging": true,
-        "LatestDeliveryAttemptSucceeded": "2026-10-22T14:43:29Z",
-        "LatestDeliveryAttemptTime": "2026-10-22T14:43:29Z",
-        "LatestDeliveryTime": 1.792680209603E9,
+        "LatestDeliveryAttemptSucceeded": "2026-12-20T20:14:30Z",
+        "LatestDeliveryAttemptTime": "2026-12-20T20:14:30Z",
+        "LatestDeliveryTime": 1.797797670215E9,
         "LatestNotificationAttemptSucceeded": "",
         "LatestNotificationAttemptTime": "",
         "StartLoggingTime": 1.792613337075E9,
@@ -2301,7 +2353,7 @@
       },
       "body": {
         "__type": "AccessDeniedException",
-        "Message": "User: arn:aws:sts::111122223333:assumed-role/epack-sandbox-collector/1794532358863665023 is not authorized to perform: cloudtrail:GetEventSelectors on resource: arn:aws:cloudtrail:us-east-1:111122223333:trail/epack-sandbox-trail-2-single-region because no identity-based policy allows the cloudtrail:GetEventSelectors action"
+        "Message": "User: arn:aws:sts::111122223333:assumed-role/epack-sandbox-collector/1798784578201560453 is not authorized to perform: cloudtrail:GetEventSelectors on resource: arn:aws:cloudtrail:us-east-1:111122223333:trail/epack-sandbox-trail-2-single-region because no identity-based policy allows the cloudtrail:GetEventSelectors action"
       }
     },
     {
@@ -2363,7 +2415,7 @@
           "application/xml"
         ]
       },
-      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>ObjectLockConfigurationNotFoundError</Code><Message>Object Lock configuration does not exist for this bucket</Message><BucketName>epack-sandbox-111122223333-cloudtrail</BucketName><RequestId>B3WG5057PRRK0J85</RequestId><HostId>scrubbed-token-5</HostId></Error>"
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>ObjectLockConfigurationNotFoundError</Code><Message>Object Lock configuration does not exist for this bucket</Message><BucketName>epack-sandbox-111122223333-cloudtrail</BucketName><RequestId>3GBYC15YGEZ9PZAT</RequestId><HostId>scrubbed-token-5</HostId></Error>"
     },
     {
       "operation": "aws.s3.GetPublicAccessBlock",
@@ -2436,9 +2488,84 @@
               "Project": "epack-collector-sandboxes",
               "Sandbox": "aws"
             },
-            "lastResourceAnalyzed": "arn:aws:iam::111122223333:role/epack-sandbox-terraform",
-            "lastResourceAnalyzedAt": "2026-11-11T19:33:57.548Z",
+            "lastResourceAnalyzed": "arn:aws:s3:::epack-sandbox-111122223333-pab-off",
+            "lastResourceAnalyzedAt": "2026-12-30T10:07:07.589Z",
             "status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "aws.accessanalyzer.ListFindings",
+      "method": "POST",
+      "url": "https://access-analyzer.us-east-1.amazonaws.com/finding?",
+      "request_body": {
+        "analyzerArn": "arn:aws:access-analyzer:us-east-1:111122223333:analyzer/epack-sandbox-external-access"
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "findings": [
+          {
+            "id": "00000000-0000-4000-8000-000000000052",
+            "principal": {
+              "AWS": "123456789013"
+            },
+            "action": [
+              "sts:AssumeRole"
+            ],
+            "condition": {},
+            "isPublic": false,
+            "resource": "arn:aws:iam::111122223333:role/SandboxAdmin",
+            "resourceType": "AWS::IAM::Role",
+            "createdAt": "2026-10-21T20:09:13.336Z",
+            "analyzedAt": "2026-12-30T10:07:07.571Z",
+            "updatedAt": "2026-10-21T20:09:13.336Z",
+            "status": "ACTIVE",
+            "resourceOwnerAccount": "111122223333",
+            "resourceControlPolicyRestriction": "NOT_APPLICABLE"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000053",
+            "principal": {
+              "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+            },
+            "action": [
+              "sts:AssumeRoleWithWebIdentity"
+            ],
+            "condition": {},
+            "isPublic": false,
+            "resource": "arn:aws:iam::111122223333:role/epack-sandbox-collector",
+            "resourceType": "AWS::IAM::Role",
+            "createdAt": "2026-10-21T20:09:13.336Z",
+            "analyzedAt": "2026-12-30T10:07:07.571Z",
+            "updatedAt": "2026-10-21T20:09:13.336Z",
+            "status": "ACTIVE",
+            "resourceOwnerAccount": "111122223333",
+            "resourceControlPolicyRestriction": "NOT_APPLICABLE"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000054",
+            "principal": {
+              "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+            },
+            "action": [
+              "sts:AssumeRoleWithWebIdentity"
+            ],
+            "condition": {},
+            "isPublic": false,
+            "resource": "arn:aws:iam::111122223333:role/epack-sandbox-terraform",
+            "resourceType": "AWS::IAM::Role",
+            "createdAt": "2026-10-21T20:09:13.336Z",
+            "analyzedAt": "2026-12-30T10:07:07.571Z",
+            "updatedAt": "2026-10-21T20:09:13.336Z",
+            "status": "ACTIVE",
+            "resourceOwnerAccount": "111122223333",
+            "resourceControlPolicyRestriction": "NOT_APPLICABLE"
           }
         ]
       }
@@ -2458,81 +2585,6 @@
       }
     },
     {
-      "operation": "aws.accessanalyzer.ListFindings",
-      "method": "POST",
-      "url": "https://access-analyzer.us-east-1.amazonaws.com/finding?",
-      "request_body": {
-        "analyzerArn": "arn:aws:access-analyzer:us-east-1:111122223333:analyzer/epack-sandbox-external-access"
-      },
-      "status": 200,
-      "header": {
-        "Content-Type": [
-          "application/json"
-        ]
-      },
-      "body": {
-        "findings": [
-          {
-            "id": "00000000-0000-4000-8000-000000000050",
-            "principal": {
-              "AWS": "123456789013"
-            },
-            "action": [
-              "sts:AssumeRole"
-            ],
-            "condition": {},
-            "isPublic": false,
-            "resource": "arn:aws:iam::111122223333:role/SandboxAdmin",
-            "resourceType": "AWS::IAM::Role",
-            "createdAt": "2026-10-21T20:09:13.336Z",
-            "analyzedAt": "2026-11-11T07:58:20.096Z",
-            "updatedAt": "2026-10-21T20:09:13.336Z",
-            "status": "ACTIVE",
-            "resourceOwnerAccount": "111122223333",
-            "resourceControlPolicyRestriction": "NOT_APPLICABLE"
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000051",
-            "principal": {
-              "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
-            },
-            "action": [
-              "sts:AssumeRoleWithWebIdentity"
-            ],
-            "condition": {},
-            "isPublic": false,
-            "resource": "arn:aws:iam::111122223333:role/epack-sandbox-collector",
-            "resourceType": "AWS::IAM::Role",
-            "createdAt": "2026-10-21T20:09:13.336Z",
-            "analyzedAt": "2026-11-11T07:58:20.096Z",
-            "updatedAt": "2026-10-21T20:09:13.336Z",
-            "status": "ACTIVE",
-            "resourceOwnerAccount": "111122223333",
-            "resourceControlPolicyRestriction": "NOT_APPLICABLE"
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000052",
-            "principal": {
-              "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
-            },
-            "action": [
-              "sts:AssumeRoleWithWebIdentity"
-            ],
-            "condition": {},
-            "isPublic": false,
-            "resource": "arn:aws:iam::111122223333:role/epack-sandbox-terraform",
-            "resourceType": "AWS::IAM::Role",
-            "createdAt": "2026-10-21T20:09:13.336Z",
-            "analyzedAt": "2026-11-11T19:33:57.548Z",
-            "updatedAt": "2026-10-21T20:09:13.336Z",
-            "status": "ACTIVE",
-            "resourceOwnerAccount": "111122223333",
-            "resourceControlPolicyRestriction": "NOT_APPLICABLE"
-          }
-        ]
-      }
-    },
-    {
       "operation": "aws.securityhub.DescribeHub",
       "method": "GET",
       "url": "https://securityhub.us-east-1.amazonaws.com/accounts?",
@@ -2545,7 +2597,7 @@
       "body": {
         "Code": "InvalidAccessException",
         "Type": "InvalidAccessException",
-        "RequestId": "00000000-0000-4000-8000-000000000053",
+        "RequestId": "00000000-0000-4000-8000-000000000055",
         "Message": "Account 111122223333 is not subscribed to AWS Security Hub CSPM"
       }
     },
@@ -2620,7 +2672,7 @@
       "body": {
         "Code": "InvalidAccessException",
         "Type": "InvalidAccessException",
-        "RequestId": "00000000-0000-4000-8000-000000000054",
+        "RequestId": "00000000-0000-4000-8000-000000000056",
         "Message": "Account 111122223333 is not subscribed to AWS Security Hub CSPM"
       }
     },
@@ -2733,6 +2785,7 @@
                 "Status": "ACTIVE"
               }
             ],
+            "SimplifiedTrustedIdentityPropagationEnabled": false,
             "State": {
               "Name": "ACTIVE"
             },
@@ -2789,8 +2842,8 @@
             "Revision": "1792613335029",
             "UpdatedAt": 1.792613335029E9,
             "UpdatedBy": "AROABTX3GSDSQAAAAAAAA:botocore-session-1792611502",
-            "UserArn": "arn:aws:identitystore:::user/00000000-0000-4000-8000-000000000055",
-            "UserId": "00000000-0000-4000-8000-000000000055",
+            "UserArn": "arn:aws:identitystore:::user/00000000-0000-4000-8000-000000000057",
+            "UserId": "00000000-0000-4000-8000-000000000057",
             "UserName": "epack-sandbox-idc-user-1",
             "UserStatus": "ENABLED"
           },
@@ -2812,8 +2865,8 @@
             "Revision": "1792613335005",
             "UpdatedAt": 1.792613335005E9,
             "UpdatedBy": "AROABTX3GSDSQAAAAAAAA:botocore-session-1792611502",
-            "UserArn": "arn:aws:identitystore:::user/00000000-0000-4000-8000-000000000056",
-            "UserId": "00000000-0000-4000-8000-000000000056",
+            "UserArn": "arn:aws:identitystore:::user/00000000-0000-4000-8000-000000000058",
+            "UserId": "00000000-0000-4000-8000-000000000058",
             "UserName": "epack-sandbox-idc-user-2",
             "UserStatus": "ENABLED"
           }
@@ -2840,8 +2893,8 @@
             "CreatedBy": "AROABTX3GSDSQAAAAAAAA:botocore-session-1792611502",
             "Description": "Sandbox group with one member",
             "DisplayName": "epack-sandbox-idc-group",
-            "GroupArn": "arn:aws:identitystore:::group/00000000-0000-4000-8000-000000000057",
-            "GroupId": "00000000-0000-4000-8000-000000000057",
+            "GroupArn": "arn:aws:identitystore:::group/00000000-0000-4000-8000-000000000059",
+            "GroupId": "00000000-0000-4000-8000-000000000059",
             "IdentityStoreId": "d-9067111111",
             "Revision": "1792613335009",
             "UpdatedAt": 1.792613335009E9,
@@ -2873,7 +2926,7 @@
       "method": "POST",
       "url": "https://identitystore.us-east-1.amazonaws.com/?",
       "request_body": {
-        "GroupId": "00000000-0000-4000-8000-000000000057",
+        "GroupId": "00000000-0000-4000-8000-000000000059",
         "IdentityStoreId": "d-9067111111"
       },
       "status": 200,
@@ -2887,13 +2940,13 @@
           {
             "CreatedAt": 1.792613335574E9,
             "CreatedBy": "AROABTX3GSDSQAAAAAAAA:botocore-session-1792611502",
-            "GroupId": "00000000-0000-4000-8000-000000000057",
+            "GroupId": "00000000-0000-4000-8000-000000000059",
             "IdentityStoreId": "d-9067111111",
             "MemberId": {
-              "UserId": "00000000-0000-4000-8000-000000000055"
+              "UserId": "00000000-0000-4000-8000-000000000057"
             },
-            "MembershipArn": "arn:aws:identitystore:::membership/00000000-0000-4000-8000-000000000058",
-            "MembershipId": "00000000-0000-4000-8000-000000000058",
+            "MembershipArn": "arn:aws:identitystore:::membership/00000000-0000-4000-8000-000000000060",
+            "MembershipId": "00000000-0000-4000-8000-000000000060",
             "UpdatedAt": 1.792613335574E9,
             "UpdatedBy": "AROABTX3GSDSQAAAAAAAA:botocore-session-1792611502"
           }
